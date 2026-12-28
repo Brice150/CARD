@@ -14,21 +14,21 @@ describe('ContentService', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('n’accepte qu’un nom simple', () => {
-    expect(contentKey('?ref=carte')).toBe('carte');
-    expect(contentKey('')).toBeNull();
-    expect(contentKey('?ref=../secret')).toBeNull();
+    expect(contentKey('?ref=demo')).toBe('demo');
+    expect(contentKey('')).toBe('carte');
+    expect(contentKey('?ref=../secret')).toBe('carte');
   });
 
-  it('affiche la démonstration sans paramètre', async () => {
+  it('affiche la démonstration à la demande', async () => {
     const service = TestBed.inject(ContentService);
-    await service.load('');
+    await service.load('?ref=demo');
 
     expect(service.content()).toBe(demoContent);
     expect(TestBed.inject(Title).getTitle()).toBe(demoContent.seo.title);
     expect(robots()).toBe('index, follow');
   });
 
-  it('charge le contenu demandé par l’URL', async () => {
+  it('charge le contenu privé sans paramètre', async () => {
     const fetch = vi.fn().mockResolvedValue({
       ok: true,
       json: () => Promise.resolve(other),
@@ -36,7 +36,7 @@ describe('ContentService', () => {
     vi.stubGlobal('fetch', fetch);
     const service = TestBed.inject(ContentService);
 
-    await service.load('?ref=carte');
+    await service.load('');
 
     expect(String(fetch.mock.calls[0][0])).toContain('content/carte.json');
     expect(service.content().name).toBe('Autre entreprise');

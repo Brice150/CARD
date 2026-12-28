@@ -3,15 +3,21 @@ import { Meta, Title } from '@angular/platform-browser';
 import { SiteContent } from './content.model';
 import { demoContent } from './demo-content';
 
-/** Paramètre d'URL qui désigne un autre contenu que la démonstration. */
+/** Paramètre d'URL qui choisit le contenu affiché. */
 export const CONTENT_PARAM = 'ref';
 
-/** Le nom du fichier demandé, ou `null` pour la démonstration. */
-export function contentKey(search: string): string | null {
+/** Contenu affiché sans paramètre : l'adresse imprimée sur le QR code. */
+export const DEFAULT_KEY = 'carte';
+
+/** Valeur du paramètre qui affiche la démonstration. */
+export const DEMO_KEY = 'demo';
+
+/** Le nom du contenu demandé. */
+export function contentKey(search: string): string {
   const key = new URLSearchParams(search).get(CONTENT_PARAM);
   // Un nom simple seulement : le paramètre ne doit pas pouvoir désigner un
   // autre chemin que `content/<nom>.json`.
-  return key && /^[a-z0-9-]+$/.test(key) ? key : null;
+  return key && /^[a-z0-9-]+$/.test(key) ? key : DEFAULT_KEY;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -26,7 +32,7 @@ export class ContentService {
 
   async load(search = this.document.location.search): Promise<void> {
     const key = contentKey(search);
-    if (key) {
+    if (key !== DEMO_KEY) {
       try {
         const response = await fetch(
           new URL(`content/${key}.json`, this.document.baseURI),
