@@ -34,7 +34,7 @@ npm run format:check
 npm run lint
 ```
 
-La couverture est verrouillée à 95 % (88 % des branches), vérifiée par la suite complète
+La couverture est verrouillée à 95 %, vérifiée par la suite complète
 (`npm run test:ci`). Sur une pull request, la CI ne lance que les tests des
 fichiers touchés (`npm run test:affected`).
 
