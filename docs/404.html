@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Redirection…</title>
+    <script>
+      // Cette adresse est celle du QR code imprimé : elle mène au contenu
+      // privé, sauf demande de la démonstration. Le chemin suit.
+      var path = location.pathname.replace(/^\/card\/?/i, '/');
+      var params = new URLSearchParams(location.search);
+      if (params.get('ref') === 'demo') params.delete('ref');
+      else params.set('ref', 'carte');
+      var query = params.toString();
+      location.replace(
+        'https://vitrine-entreprise.web.app' +
+          path +
+          (query ? '?' + query : '') +
+          location.hash,
+      );
+    </script>
+    <noscript>
+      <meta
+        http-equiv="refresh"
+        content="0; url=https://vitrine-entreprise.web.app/?ref=carte"
+      />
+    </noscript>
+  </head>
+  <body>
+    <p>
+      <a href="https://vitrine-entreprise.web.app/?ref=carte"
+        >Continuer vers le site</a
+      >
+    </p>
+  </body>
+</html>
