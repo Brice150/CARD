@@ -7,14 +7,13 @@
 >
   <!-- Infobulle au survol de la carte, ou quand le bouton ci-dessous a le
   focus clavier. -->
-  <span class="tooltip" [class.is-copied]="copied()" aria-hidden="true">
-    <i
-      class="bx"
-      [class.bx-rotate-right]="!copied() && !hovered()"
-      [class.bx-copy]="!copied() && hovered()"
-      [class.bx-check]="copied()"
-    ></i>
-    {{ hint() }}
+  <span class="tooltip" aria-hidden="true">
+    <i class="bx bx-rotate-right"></i>
+    {{
+      flipped()
+        ? 'Cliquez pour revenir au recto'
+        : 'Cliquez pour voir nos coordonnées'
+    }}
   </span>
 
   <div class="tilt">
@@ -28,103 +27,53 @@
       [class.is-flipped]="flipped()"
       (click)="onCardClick($event)"
     >
-      <div class="front" [attr.aria-hidden]="flipped()">
-        <img
-          [src]="imagePath + 'Logo.webp'"
-          alt="Logo SCI Lecomte Investments"
-          width="96"
-          height="96"
-          decoding="async"
-        />
-        <h2>{{ enterprise.titleFront }}</h2>
-        <span class="tagline">Société civile immobilière</span>
+      <div class="front" [attr.inert]="flipped() ? '' : null">
+        <img [src]="site().logo" alt="" width="96" height="96" />
+        <h2>{{ site().name }}</h2>
+        <span class="tagline">{{ site().card.tagline }}</span>
       </div>
-      <div class="back" [attr.aria-hidden]="!flipped()">
+      <div class="back" [attr.inert]="flipped() ? null : ''">
         <div class="head">
-          <!-- L'esperluette de Playfair est trop ornée : elle prend une forme
-          plus sobre, à part du reste du titre. -->
-          <h2>
-            @for (part of titleBackParts; track $index; let last = $last) {
-              {{ part }}
-              @if (!last) {
-                <span class="amp">&amp;</span>
-              }
-            }
-          </h2>
-          <p>{{ enterprise.subtitleBack }}</p>
+          <h2>{{ site().card.title }}</h2>
+          <p>{{ site().card.subtitle }}</p>
         </div>
         <div class="gold-line"></div>
         <div class="details">
           <div class="flex">
-            <i
-              class="bx"
-              [class.bxs-phone]="!phones.includes(copied() ?? '')"
-              [class.bx-check]="phones.includes(copied() ?? '')"
-              aria-hidden="true"
-            ></i>
-            @for (phone of phones; track phone; let last = $last) {
-              <button
-                type="button"
-                class="copy"
-                [class.is-copied]="copied() === phone"
-                [attr.tabindex]="flipped() ? null : -1"
-                [attr.aria-label]="'Copier le numéro ' + phone"
-                [appCopyText]="phone"
-                (copiedText)="onCopied($event)"
-                (mouseenter)="hovered.set('phone')"
-                (mouseleave)="hovered.set(null)"
-                (focus)="hovered.set('phone')"
-                (blur)="hovered.set(null)"
-              >
-                {{ phone }}
-              </button>
+            <i class="bx bxs-phone" aria-hidden="true"></i>
+            @for (
+              phone of site().coordinates.phones;
+              track phone;
+              let last = $last
+            ) {
+              <ui-copy-button
+                buttonClass="card-copy"
+                [value]="phone"
+                [label]="phone"
+                copiedLabel="Numéro copié"
+              />
               @if (!last) {
                 <span class="separator" aria-hidden="true">|</span>
               }
             }
           </div>
           <div class="flex">
-            <i
-              class="bx"
-              [class.bxs-envelope]="copied() !== enterprise.email"
-              [class.bx-check]="copied() === enterprise.email"
-              aria-hidden="true"
-            ></i>
-            <button
-              type="button"
-              class="copy"
-              [class.is-copied]="copied() === enterprise.email"
-              [attr.tabindex]="flipped() ? null : -1"
-              aria-label="Copier l’adresse e-mail"
-              [appCopyText]="enterprise.email"
-              (copiedText)="onCopied($event)"
-              (mouseenter)="hovered.set('email')"
-              (mouseleave)="hovered.set(null)"
-              (focus)="hovered.set('email')"
-              (blur)="hovered.set(null)"
-            >
-              {{ enterprise.email }}
-            </button>
+            <i class="bx bxs-envelope" aria-hidden="true"></i>
+            <ui-copy-button
+              buttonClass="card-copy"
+              [value]="site().coordinates.email"
+              [label]="site().coordinates.email"
+              copiedLabel="Adresse e-mail copiée"
+            />
           </div>
         </div>
         <div class="band">
-          <img
-            [src]="imagePath + 'Logo.webp'"
-            alt=""
-            width="28"
-            height="28"
-            decoding="async"
-          />
+          <img [src]="site().logo" alt="" width="28" height="28" />
         </div>
       </div>
     </section>
   </div>
 </div>
-
-<!-- Annonce la copie aux lecteurs d'écran. -->
-<span class="sr-only" aria-live="polite">{{
-  copied() ? 'Copié : ' + copied() : ''
-}}</span>
 
 <button
   type="button"

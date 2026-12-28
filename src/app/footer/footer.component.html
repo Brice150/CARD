@@ -1,34 +1,25 @@
 <footer>
   <div class="inner">
     <div class="identity">
-      <strong>{{ enterprise.titleFront }}</strong>
-      <span>Société civile immobilière familiale · Caen, Normandie</span>
-      <span>R.C.S Caen · SIRET 983 377 037 00012</span>
+      <strong>{{ site().name }}</strong>
+      @for (line of site().footer.lines; track line) {
+        <span>{{ line }}</span>
+      }
     </div>
     <div class="links">
-      <button
-        type="button"
-        class="copy"
-        [appCopyText]="enterprise.email"
-        appCopyLabel="Adresse e-mail copiée"
-        #copyEmail="appCopyText"
-        aria-label="Copier l’adresse e-mail"
-      >
-        <i
-          class="bx"
-          [class.bxs-envelope]="!copyEmail.copied()"
-          [class.bx-check]="copyEmail.copied()"
-          aria-hidden="true"
-        ></i>
-        {{ enterprise.email }}
-      </button>
-      <a routerLink="/contact">
+      <ui-copy-button
+        buttonClass="link-copy"
+        [value]="site().coordinates.email"
+        [label]="site().coordinates.email"
+        copiedLabel="Adresse e-mail copiée"
+      />
+      <a routerLink="/contact" queryParamsHandling="preserve">
         <i class="bx bxs-message-dots" aria-hidden="true"></i>
         Formulaire de contact
       </a>
     </div>
   </div>
   <p class="copyright">
-    © {{ year }} Lecomte Investments. Tous droits réservés.
+    © {{ year }} {{ site().footer.copyright }}. Tous droits réservés.
   </p>
 </footer>

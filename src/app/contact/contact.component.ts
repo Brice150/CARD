@@ -1,5 +1,4 @@
 import { HttpClient } from '@angular/common/http';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,71 +9,63 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { ToastrService } from 'ngx-toastr';
-import { environment } from '../../environments/environment';
-import { Category } from '../core/enums/category';
-import { Enterprise } from '../core/interfaces/enterprise';
-import { enterprise } from '../shared/data/enterprise';
-import { CopyTextDirective } from '../shared/directives/copy-text.directive';
-import { RevealDirective } from '../shared/directives/reveal.directive';
+import { ButtonComponent } from '@brice150/socle-ui/button';
+import { CopyButtonComponent } from '@brice150/socle-ui/copy-button';
+import { InputComponent } from '@brice150/socle-ui/input';
+import { SelectComponent } from '@brice150/socle-ui/select';
+import { TextareaComponent } from '@brice150/socle-ui/textarea';
+import { ContentService } from '../core/content.service';
+import { EmphasisComponent } from '../shared/emphasis.component';
+import { fieldError } from '../shared/field-error';
+import { RevealDirective } from '../shared/reveal.directive';
 
-/** How long the button keeps its "sent" check before offering to send again. */
-export const SENT_FEEDBACK_MS = 2500;
+export type SendStatus = 'idle' | 'sending' | 'sent' | 'demo' | 'error';
 
 @Component({
   selector: 'app-contact',
   imports: [
     ReactiveFormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
+    ButtonComponent,
+    CopyButtonComponent,
+    InputComponent,
+    SelectComponent,
+    TextareaComponent,
+    EmphasisComponent,
     RevealDirective,
-    CopyTextDirective,
   ],
   templateUrl: './contact.component.html',
   styleUrl: './contact.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ContactComponent {
-  private readonly fb = inject(FormBuilder);
   private readonly http = inject(HttpClient);
-  private readonly toastr = inject(ToastrService);
   private readonly destroyRef = inject(DestroyRef);
+  readonly site = inject(ContentService).content;
 
-  /** Bound from the `contact/:category` route param. */
+  /** Renseigné par la route `contact/:category`. */
   readonly category = input<string>();
 
-  readonly categories: Category[] = Object.values(Category);
+  readonly options = computed(() =>
+    this.site().profiles.map(({ id, label }) => ({ value: id, label })),
+  );
+  readonly status = signal<SendStatus>('idle');
+  readonly fieldError = fieldError;
 
-  /** A request is on its way: the button waits, and a second click sends nothing. */
-  readonly sending = signal(false);
-  /** The message went through: the button shows a check for a moment. */
-  readonly sent = signal(false);
-  /** The form was refused as incomplete: it shakes once. */
-  readonly shaking = signal(false);
-  private sentTimer?: ReturnType<typeof setTimeout>;
+  /** Ignore une catégorie d'URL que l'entreprise ne propose pas. */
+  private readonly selectedCategory = computed(
+    () =>
+      this.options().find(({ value }) => value === this.category())?.value ??
+      '',
+  );
 
-  readonly enterprise: Enterprise = enterprise;
-  readonly phones: string[] = enterprise.phoneNumbers
-    .split('|')
-    .map((phone) => phone.trim());
-
-  /** Ignores any category in the URL that is not one we actually offer. */
-  private readonly selectedCategory = computed(() => {
-    const category = this.category();
-    return this.categories.find((known) => known === category) ?? '';
-  });
-
-  readonly contactForm = this.fb.nonNullable.group({
+  readonly form = inject(FormBuilder).nonNullable.group({
     name: [
       '',
       [Validators.required, Validators.minLength(2), Validators.maxLength(50)],
     ],
-    category: ['' as Category | '', [Validators.required]],
+    category: ['', [Validators.required]],
     email: ['', [Validators.required, Validators.email]],
     subject: [
       '',
@@ -88,30 +79,33 @@ export class ContactComponent {
 
   constructor() {
     effect(() => {
-      this.contactForm.controls.category.setValue(this.selectedCategory());
+      this.form.controls.category.setValue(this.selectedCategory());
     });
-    this.destroyRef.onDestroy(() => clearTimeout(this.sentTimer));
   }
 
-  submitForm(): void {
-    if (this.sending()) {
+  submit(): void {
+    if (this.status() === 'sending') {
+      return;
+    }
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
       return;
     }
 
-    if (this.contactForm.invalid) {
-      this.contactForm.markAllAsTouched();
-      this.shaking.set(true);
+    const { endpoint } = this.site().contact;
+    if (!endpoint) {
+      this.status.set('demo');
+      this.clear();
       return;
     }
 
-    this.sending.set(true);
-
-    const { name, category, email, subject, message } =
-      this.contactForm.getRawValue();
+    this.status.set('sending');
+    const { name, category, email, subject, message } = this.form.getRawValue();
+    const label = this.options().find(({ value }) => value === category)?.label;
 
     this.http
-      .post(environment.contactEndpoint, {
-        name: `${name} (${category.charAt(0).toUpperCase()}${category.slice(1)})`,
+      .post(endpoint, {
+        name: `${name} (${label})`,
         replyto: email,
         subject,
         message,
@@ -119,31 +113,15 @@ export class ContactComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.sending.set(false);
-          this.sent.set(true);
-          clearTimeout(this.sentTimer);
-          this.sentTimer = setTimeout(
-            () => this.sent.set(false),
-            SENT_FEEDBACK_MS,
-          );
-          this.clearForm();
-          this.toastr.info('Message envoyé', 'Message', {
-            positionClass: 'toast-bottom-center',
-            toastClass: 'ngx-toastr custom info',
-          });
+          this.status.set('sent');
+          this.clear();
         },
-        // The message is intentionally kept so the user can retry.
-        error: () => {
-          this.sending.set(false);
-          this.toastr.error('Message non envoyé', 'Message', {
-            positionClass: 'toast-bottom-center',
-            toastClass: 'ngx-toastr custom',
-          });
-        },
+        // Le message est gardé pour que le visiteur puisse réessayer.
+        error: () => this.status.set('error'),
       });
   }
 
-  clearForm(): void {
-    this.contactForm.reset({ category: this.selectedCategory() });
+  clear(): void {
+    this.form.reset({ category: this.selectedCategory() });
   }
 }

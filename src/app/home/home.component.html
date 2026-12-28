@@ -1,28 +1,64 @@
 <section class="hero">
   <div class="intro">
     <p class="eyebrow reveal" appReveal style="--delay: 0s">
-      Société civile immobilière · Caen
+      {{ site().hero.eyebrow }}
     </p>
     <h1 class="display reveal" appReveal style="--delay: 0.1s">
-      Bâtir un patrimoine <em>solide</em> et <em>durable</em>.
+      <app-emphasis [text]="site().hero.title" />
     </h1>
     <p class="lead reveal" appReveal style="--delay: 0.2s">
-      SCI familiale fondée par Brice et Pierre Lecomte, nous investissons dans
-      des parkings, immeubles, maisons et appartements en Normandie, avec une
-      gestion transparente et une vision à long terme.
+      {{ site().hero.lead }}
     </p>
     <div class="actions reveal" appReveal style="--delay: 0.3s">
-      <a class="btn btn-gold" routerLink="/contact" title="Contactez-nous">
-        <i class="bx bxs-envelope" aria-hidden="true"></i>
-        <span>Contactez-nous</span>
+      <a
+        uiButton
+        variant="primary"
+        size="lg"
+        icon="bxs-envelope"
+        routerLink="/contact"
+        queryParamsHandling="preserve"
+      >
+        Contactez-nous
       </a>
-      <a class="btn btn-ghost" routerLink="/about" title="Découvrir la SCI">
-        <span>Découvrir la SCI</span>
-        <i class="bx bx-right-arrow-alt" aria-hidden="true"></i>
+      <a uiButton size="lg" routerLink="/about" queryParamsHandling="preserve">
+        {{ site().hero.aboutLabel }}
       </a>
     </div>
   </div>
-  <app-card class="reveal" appReveal style="--delay: 0.2s"></app-card>
+  <app-card class="reveal" appReveal style="--delay: 0.2s" />
 </section>
 
-<app-clients class="reveal" appReveal style="--delay: 0.4s"></app-clients>
+<section class="profiles reveal" appReveal style="--delay: 0.4s">
+  <header>
+    <p class="eyebrow">Votre profil</p>
+    <h2 class="display">Qui êtes-vous ?</h2>
+    <p class="subtitle">
+      Choisissez votre profil, nous vous orienterons vers le bon interlocuteur.
+    </p>
+  </header>
+  <div class="grid">
+    @for (profile of site().profiles; track profile.id) {
+      <article class="profile card-hover">
+        <div class="icon hover-icon" aria-hidden="true">
+          <i class="bx {{ profile.icon }}"></i>
+        </div>
+        <h3>{{ profile.label }}</h3>
+        <ul>
+          @for (type of profile.types; track type) {
+            <li>
+              <i class="bx bx-check" aria-hidden="true"></i>
+              {{ type }}
+            </li>
+          }
+        </ul>
+        <a
+          uiButton
+          [routerLink]="['/contact', profile.id]"
+          queryParamsHandling="preserve"
+        >
+          Je suis un {{ profile.label.toLowerCase() }}
+        </a>
+      </article>
+    }
+  </div>
+</section>

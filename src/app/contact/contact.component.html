@@ -1,6 +1,6 @@
 <header class="page-head reveal" appReveal style="--delay: 0s">
   <p class="eyebrow">Contact</p>
-  <h1 class="display">Parlons de <em>votre projet</em>.</h1>
+  <h1 class="display"><app-emphasis [text]="site().contact.title" /></h1>
 </header>
 
 <div class="layout">
@@ -8,185 +8,97 @@
     <div class="promise">
       <i class="bx bxs-time-five hover-icon" aria-hidden="true"></i>
       <div>
-        <h2>Nous vous répondrons sous 48h !</h2>
-        <p>Locataire, acheteur, vendeur ou professionnel, écrivez-nous.</p>
+        <h2>{{ site().contact.promise }}</h2>
+        <p>{{ site().contact.hint }}</p>
       </div>
     </div>
     <ul>
-      <!-- Un clic copie la coordonnée, comme sur la carte de visite. -->
-      @for (phone of phones; track phone) {
+      @for (phone of site().coordinates.phones; track phone) {
         <li>
-          <i
-            class="bx"
-            [class.bxs-phone]="!copyPhone.copied()"
-            [class.bx-check]="copyPhone.copied()"
-            aria-hidden="true"
-          ></i>
-          <button
-            type="button"
-            class="copy"
-            [appCopyText]="phone"
-            appCopyLabel="Numéro copié"
-            #copyPhone="appCopyText"
-            [attr.aria-label]="'Copier le numéro ' + phone"
-          >
-            {{ phone }}
-          </button>
+          <i class="bx bxs-phone" aria-hidden="true"></i>
+          <ui-copy-button
+            buttonClass="link-copy"
+            [value]="phone"
+            [label]="phone"
+            copiedLabel="Numéro copié"
+          />
         </li>
       }
       <li>
-        <i
-          class="bx"
-          [class.bxs-envelope]="!copyEmail.copied()"
-          [class.bx-check]="copyEmail.copied()"
-          aria-hidden="true"
-        ></i>
-        <button
-          type="button"
-          class="copy"
-          [appCopyText]="enterprise.email"
-          appCopyLabel="Adresse e-mail copiée"
-          #copyEmail="appCopyText"
-          aria-label="Copier l’adresse e-mail"
-        >
-          {{ enterprise.email }}
-        </button>
+        <i class="bx bxs-envelope" aria-hidden="true"></i>
+        <ui-copy-button
+          buttonClass="link-copy"
+          [value]="site().coordinates.email"
+          [label]="site().coordinates.email"
+          copiedLabel="Adresse e-mail copiée"
+        />
       </li>
       <li>
         <i class="bx bxs-map" aria-hidden="true"></i>
-        <span>Caen, Normandie</span>
+        <span>{{ site().coordinates.city }}</span>
       </li>
     </ul>
   </aside>
 
   <section class="reveal" appReveal style="--delay: 0.2s">
-    <form
-      [formGroup]="contactForm"
-      [class.shake]="shaking()"
-      (animationend)="shaking.set(false)"
-      (ngSubmit)="submitForm()"
-    >
+    <form [formGroup]="form" (ngSubmit)="submit()">
       <div class="row">
-        <mat-form-field appearance="outline">
-          <mat-label>Nom</mat-label>
-          <input matInput formControlName="name" autocomplete="name" />
-          @if (
-            contactForm.controls.name.invalid &&
-            (contactForm.controls.name.dirty ||
-              contactForm.controls.name.touched)
-          ) {
-            <mat-error>
-              @if (contactForm.controls.name.hasError('required')) {
-                <span>Le nom est obligatoire</span>
-              }
-              @if (contactForm.controls.name.hasError('minlength')) {
-                <span>Le nom est trop court</span>
-              }
-              @if (contactForm.controls.name.hasError('maxlength')) {
-                <span>Le nom est trop long</span>
-              }
-            </mat-error>
-          }
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Catégorie</mat-label>
-          <mat-select formControlName="category" class="cap">
-            @for (category of categories; track category) {
-              <mat-option [value]="category" class="cap-option">{{
-                category
-              }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
+        <ui-input
+          label="Nom"
+          formControlName="name"
+          autocomplete="name"
+          [error]="fieldError(form.controls.name)"
+        />
+        <ui-select
+          label="Catégorie"
+          placeholder="Choisissez"
+          formControlName="category"
+          [options]="options()"
+          [error]="fieldError(form.controls.category)"
+        />
       </div>
-      <mat-form-field appearance="outline">
-        <mat-label>Email</mat-label>
-        <input matInput formControlName="email" autocomplete="email" />
-        @if (
-          contactForm.controls.email.invalid &&
-          (contactForm.controls.email.dirty ||
-            contactForm.controls.email.touched)
-        ) {
-          <mat-error>
-            @if (contactForm.controls.email.hasError('required')) {
-              <span>L'email est obligatoire</span>
-            }
-            @if (contactForm.controls.email.hasError('email')) {
-              <span>L'email est invalide</span>
-            }
-          </mat-error>
+      <ui-input
+        label="E-mail"
+        type="email"
+        formControlName="email"
+        autocomplete="email"
+        [error]="fieldError(form.controls.email)"
+      />
+      <ui-input
+        label="Objet"
+        formControlName="subject"
+        [error]="fieldError(form.controls.subject)"
+      />
+      <ui-textarea
+        label="Message"
+        formControlName="message"
+        [error]="fieldError(form.controls.message)"
+      />
+      <p class="feedback" role="status" [class.is-error]="status() === 'error'">
+        @switch (status()) {
+          @case ('sent') {
+            Message envoyé, merci !
+          }
+          @case ('demo') {
+            Site de démonstration : aucun message n’est envoyé.
+          }
+          @case ('error') {
+            Message non envoyé, réessayez.
+          }
         }
-      </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>Objet</mat-label>
-        <input matInput formControlName="subject" />
-        @if (
-          contactForm.controls.subject.invalid &&
-          (contactForm.controls.subject.dirty ||
-            contactForm.controls.subject.touched)
-        ) {
-          <mat-error>
-            @if (contactForm.controls.subject.hasError('required')) {
-              <span>L'objet est obligatoire</span>
-            }
-            @if (contactForm.controls.subject.hasError('minlength')) {
-              <span>L'objet est trop court</span>
-            }
-            @if (contactForm.controls.subject.hasError('maxlength')) {
-              <span>L'objet est trop long</span>
-            }
-          </mat-error>
-        }
-      </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>Message</mat-label>
-        <textarea matInput formControlName="message"></textarea>
-        @if (
-          contactForm.controls.message.invalid &&
-          (contactForm.controls.message.dirty ||
-            contactForm.controls.message.touched)
-        ) {
-          <mat-error>
-            @if (contactForm.controls.message.hasError('required')) {
-              <span>Le message est obligatoire</span>
-            }
-            @if (contactForm.controls.message.hasError('minlength')) {
-              <span>Le message est trop court</span>
-            }
-            @if (contactForm.controls.message.hasError('maxlength')) {
-              <span>Le message est trop long</span>
-            }
-          </mat-error>
-        }
-      </mat-form-field>
+      </p>
       <div class="actions">
-        <button
-          class="btn btn-ghost"
-          type="button"
-          title="Vider le formulaire"
-          (click)="clearForm()"
-        >
-          <i class="bx bx-reset" aria-hidden="true"></i>
-          <span>Effacer</span>
+        <button uiButton type="button" icon="bx-reset" (click)="clear()">
+          Effacer
         </button>
         <button
-          class="btn btn-gold"
+          uiButton
+          variant="primary"
           type="submit"
-          title="Envoyer le message"
-          [class.is-sending]="sending()"
-          [class.is-sent]="sent()"
-          [attr.aria-busy]="sending()"
+          icon="bxs-send"
+          [loading]="status() === 'sending'"
         >
-          @if (sending()) {
-            <span>Envoi en cours</span>
-            <i class="bx bx-loader-alt bx-spin" aria-hidden="true"></i>
-          } @else if (sent()) {
-            <span>Message envoyé</span>
-            <i class="bx bx-check" aria-hidden="true"></i>
-          } @else {
-            <span>Envoyer le message</span>
-            <i class="bx bxs-send" aria-hidden="true"></i>
-          }
+          Envoyer le message
         </button>
       </div>
     </form>

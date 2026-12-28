@@ -1,98 +1,51 @@
 <div align="center">
-<img height="130px" width="130px" src="./src/assets/images/Logo.webp">
+<img height="130" width="130" src="./src/assets/images/logo-aurele.svg" alt="">
 </div>
 
-# CARD, un site web d’entreprise avec une carte de visite interactive
+# CARD, un site d’entreprise paramétrable
 
 [![CI](https://github.com/Brice150/CARD/actions/workflows/ci.yml/badge.svg)](https://github.com/Brice150/CARD/actions/workflows/ci.yml)
 
-Frontend : Angular
-<br>
+Site vitrine avec carte de visite interactive, pages À propos, Contact et
+Recrutement. Angular 21 (zoneless), [Socle UI](https://github.com/Brice150/Socle-UI),
+Firebase Hosting.
 
-<details>
-  <summary>Features</summary>
+**En ligne :** [vitrine-immo.web.app](https://vitrine-immo.web.app/) (entreprise fictive)
 
-### 🏠 Accueil
+## Un code, plusieurs entreprises
 
-- Visualisation d’une carte de visite animée (effet flip) sur la page d’accueil
+Tout ce que le site affiche vient d’un objet `SiteContent`
+(`src/app/core/content.model.ts`). Sans paramètre, c’est la démonstration
+(`demo-content.ts`). Avec `?ref=<nom>`, le site lit `content/<nom>.json`.
+La section `recruitment` est facultative : sans elle, ni page ni lien.
+Sans `contact.endpoint`, le formulaire n’envoie rien.
 
----
+Un contenu privé ne se range pas dans le dépôt : la CI l’écrit dans le site
+construit depuis le secret `SITE_CONTENT`. En local, déposer le fichier dans
+`content/carte.json` (ignoré par git), puis ouvrir `/?ref=carte`.
 
-### ℹ️ À propos
-
-- Consultation des informations sur l’entreprise
-
----
-
-### 📬 Contact
-
-- Accès à un formulaire de contact avec validation des champs
-
----
-
-</details>
-
-<details>
-  <summary>Installation locale</summary>
-
-### Cloner le projet
+## Développer
 
 ```bash
-  git clone https://github.com/Brice150/CARD.git
+npm install
+npm start
+npm run test:ci
+npm run format:check
+npm run lint
 ```
 
-### Installer les dépendances
+La couverture est verrouillée à 100 %.
 
-```bash
-  npm install
-```
+## Déploiement
 
-### Lancer l'application
+Chaque push sur `main` construit et publie le site. Une fois le contenu privé
+en ligne, l’ancienne adresse GitHub Pages est remplacée par une redirection.
 
-```bash
-  ng serve -o
-```
+Mise en route, une fois :
 
-### Lancer les tests
-
-```bash
-  npm test
-```
-
-### Vérifier le formatage et le style
-
-```bash
-  npm run format:check
-  npm run lint
-```
-
-</details>
-
-<details>
-  <summary>Qualité et tests</summary>
-
-### Socle technique
-
-Angular 21, composants autonomes, détection de changement **zoneless**, routes chargées à la
-demande. Les entrées et sorties des composants passent par les fonctions `input()` et `output()`,
-les requêtes de vue par `viewChild()` : aucun décorateur de ce type ne subsiste.
-
-### Couverture
-
-La suite tourne sous **Vitest** et la couverture est verrouillée : le lancement échoue sous
-**100 %** sur les quatre compteurs. Elle ne peut donc pas baisser sans que la CI le refuse.
-
-```bash
-  npm run test:ci
-```
-
-### Intégration continue
-
-Chaque push et chaque pull request déclenchent un job unique : installation, vérification du
-formatage Prettier, ESLint, tests unitaires sur jsdom, puis build de production. Un nouveau
-push sur une branche annule le run encore en cours.
-
-Dependabot suit les dépendances npm et les actions GitHub, groupées par famille. Les majors
-d'Angular en sont exclus : ils se migrent avec `ng update`, pas en fusionnant un bot.
-
-</details>
+1. Créer le projet Firebase `vitrine-immo` (ou reporter son nom dans
+   `.firebaserc`) et activer Hosting.
+2. Ajouter au dépôt le secret `FIREBASE_SERVICE_ACCOUNT` : la clé JSON d’un
+   compte de service autorisé à publier sur Hosting.
+3. Ajouter le secret `SITE_CONTENT` : le contenu privé, en JSON.
+4. Lancer le workflow **CI** depuis l’onglet Actions.

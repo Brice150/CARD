@@ -91,12 +91,12 @@ nav a:hover {
 }
 
 nav a.active {
-  color: var(--secondary);
+  color: var(--ink);
   background: var(--gold-gradient);
 }
 
 nav a.active i {
-  color: var(--secondary);
+  color: var(--ink);
   opacity: 1;
 }
 
@@ -109,9 +109,16 @@ nav a.active i {
     display: none;
   }
 
+  nav {
+    flex: 1;
+    justify-content: space-between;
+    gap: 0;
+  }
+
   nav a {
-    padding: 8px 12px;
-    font-size: 13px;
+    padding: 8px;
+    font-size: 12px;
+    white-space: nowrap;
   }
 
   nav a i {

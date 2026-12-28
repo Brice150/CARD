@@ -1,62 +1,58 @@
-:root {
-  /* Couleurs de la carte de visite */
-  --primary: #ffffff;
-  --secondary: #252628;
-  --accent: #f6e27a;
+@import '@brice150/socle-ui/styles/tokens.css';
+@import '@brice150/socle-ui/styles/base.css';
+@import '@brice150/socle-ui/styles/primitives.css';
 
-  --accent-strong: #e2c65a;
-  --accent-soft: rgba(246, 226, 122, 0.12);
+:root {
+  /* Marque : l'or et l'anthracite de la carte de visite. */
+  --primary: #f6e27a;
+  --background: #1d1e20;
+  --secondary: #d9bb4f;
+  --ink: #252628;
+  --gold-deep: #e2c65a;
   --gold-gradient: linear-gradient(
     135deg,
     #f9ec9f 0%,
     #f6e27a 45%,
     #d9bb4f 100%
   );
+  --font-sans: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: var(--font-sans);
+  --font-display: 'Playfair Display', Georgia, serif;
 
-  --background: #1d1e20;
   --surface: #252628;
+  --surface-sunken: #1d1e20;
+  --surface-muted: #2c2d30;
+  --surface-track: #2c2d30;
   --surface-raised: #2c2d30;
+  --border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.22);
   --line: rgba(255, 255, 255, 0.08);
   --line-gold: rgba(246, 226, 122, 0.28);
-
   --text: #f4f3ef;
   --text-muted: rgba(244, 243, 239, 0.66);
+  --text-subtle: rgba(244, 243, 239, 0.6);
   --text-dark: #252628;
-  --danger: #ff8a80;
+  --text-on-accent: #252628;
 
   --box-shadow-color: rgba(0, 0, 0, 0.45);
   --box-shadow: 0 1.5rem 3rem -1rem var(--box-shadow-color);
   --box-shadow-soft: 0 0.75rem 2rem -1rem var(--box-shadow-color);
-
   --strong-radius: 20px;
   --light-radius: 12px;
 
-  --font-display: 'Playfair Display', Georgia, serif;
-  --font-body: 'Inter', 'Helvetica Neue', Arial, sans-serif;
-
   --content-width: 1120px;
   --gutter: clamp(16px, 4vw, 32px);
-}
 
-/* Thème Material aligné sur la charte : sombre, or en couleur principale */
-html {
-  color-scheme: dark;
-  --mat-sys-primary: var(--accent);
-  --mat-sys-on-primary: var(--secondary);
-  --mat-sys-surface: var(--surface-raised);
-  --mat-sys-surface-container: var(--surface-raised);
-  --mat-sys-surface-container-highest: var(--surface-raised);
-  --mat-sys-on-surface: var(--text);
-  --mat-sys-on-surface-variant: var(--text-muted);
-  --mat-sys-outline: rgba(255, 255, 255, 0.22);
-  --mat-sys-outline-variant: var(--line);
-  --mat-sys-error: var(--danger);
-  --mat-sys-secondary-container: var(--accent-soft);
-  --mat-sys-on-secondary-container: var(--accent);
-  --mat-sys-body-large-font: var(--font-body);
-  --mat-sys-body-small-font: var(--font-body);
-  --mat-sys-label-large-font: var(--font-body);
-  --mat-sys-title-medium-font: var(--font-body);
+  /* Composants de Socle UI. */
+  --ui-btn-radius: 999px;
+  --ui-btn-height: 48px;
+  --ui-btn-padding: 0 24px;
+  --ui-btn-font-size: 15px;
+  --ui-btn-font-weight: 600;
+  --ui-btn-bg: transparent;
+  --ui-btn-border: 1px solid var(--line-gold);
+  --ui-btn-primary-bg: #f6e27a;
+  --ui-control-radius: var(--light-radius);
 }
 
 *,
@@ -108,16 +104,12 @@ app-root > main {
 
 ::selection {
   background: var(--accent);
-  color: var(--secondary);
+  color: var(--ink);
 }
 
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-}
-
-::-webkit-scrollbar {
-  display: none;
 }
 
 /* Briques partagées entre les pages */
@@ -155,53 +147,45 @@ app-root > main {
   color: var(--accent);
 }
 
-.btn {
+a[uiButton] {
+  text-decoration: none;
+}
+
+.ui-btn-primary {
+  background-image: var(--gold-gradient);
+}
+
+/* Coordonnées copiables : un bouton qui garde l'allure du texte. */
+.link-copy,
+.card-copy {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 0 24px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font-family: var(--font-body);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    transform 0.25s ease,
-    background-color 0.25s ease,
-    color 0.25s ease,
-    border-color 0.25s ease,
-    box-shadow 0.25s ease;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: copy;
 }
 
-.btn i {
-  font-size: 20px;
+.link-copy:hover,
+.card-copy:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
-.btn-gold {
-  background: var(--gold-gradient);
-  color: var(--secondary);
-  box-shadow: 0 10px 30px -12px rgba(246, 226, 122, 0.6);
+/* Là où la ligne a déjà son icône, pas de seconde sur le bouton. */
+.card-copy i,
+.info .link-copy i {
+  display: none;
 }
 
-.btn-gold:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 16px 36px -12px rgba(246, 226, 122, 0.7);
-}
-
-.btn-ghost {
-  background: transparent;
-  color: var(--text);
-  border-color: var(--line-gold);
-}
-
-.btn-ghost:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+.card-copy:has(.bx-check) {
+  color: #3f8f5a;
 }
 
 /* Survol des cartes : la carte se soulève, sa bordure se dore, un halo
@@ -324,30 +308,6 @@ app-root > main {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-/* Notifications */
-.toast-container .ngx-toastr.custom {
-  border-radius: var(--light-radius);
-  box-shadow: var(--box-shadow);
-  font-family: var(--font-body);
-  background-image: none;
-  padding: 16px 20px;
-}
-
-.toast-container .ngx-toastr.custom.info {
-  background-color: var(--surface-raised);
-  color: var(--text);
-  border: 1px solid var(--line-gold);
-}
-
-.toast-container .ngx-toastr.custom.info .toast-message {
-  color: var(--accent);
-}
-
-.toast-container .ngx-toastr.custom.error {
-  background-color: #8c2f2a;
-  border: 1px solid var(--danger);
 }
 
 /* Les pseudo-éléments de transition échappent au sélecteur universel. */

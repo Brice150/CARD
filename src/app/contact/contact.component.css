@@ -98,34 +98,6 @@
   background: var(--accent-soft);
 }
 
-/* Coordonnées copiables : un bouton qui garde l'allure du texte. */
-.info li .copy {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: copy;
-  transition: color 0.2s ease;
-}
-
-.info li .copy:hover,
-.info li .copy.is-copied {
-  color: var(--accent);
-}
-
-.info li .bx-check {
-  animation: copied-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@keyframes copied-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-}
-
 /* Formulaire */
 section {
   padding: clamp(24px, 4vw, 36px);
@@ -138,7 +110,7 @@ section {
 form {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 16px;
 }
 
 .row {
@@ -147,37 +119,21 @@ form {
   gap: 16px;
 }
 
-mat-form-field {
-  width: 100%;
-}
-
-textarea {
-  resize: none;
-  min-height: 180px;
-}
-
-mat-error span {
-  font-size: 13px;
-}
-
 .actions {
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 8px;
 }
 
-.cap-option {
-  text-transform: capitalize;
+.feedback {
+  min-height: 1.6em;
+  margin: 4px 0;
+  color: var(--accent);
 }
 
-::ng-deep .cap .mat-mdc-select-value-text {
-  text-transform: capitalize;
-}
-
-::ng-deep .mdc-text-field--outlined {
-  --mat-form-field-outlined-container-shape: var(--light-radius);
+.feedback.is-error {
+  color: var(--danger);
 }
 
 @media screen and (max-width: 860px) {
@@ -189,51 +145,10 @@ mat-error span {
 @media screen and (max-width: 520px) {
   .row {
     grid-template-columns: 1fr;
-    gap: 0;
+    gap: 4px;
   }
 
-  .actions .btn {
+  .actions button {
     flex: 1;
-  }
-}
-
-/* Incomplete form: one shake, the errors say the rest. */
-form.shake {
-  animation: contact-shake 0.4s ease;
-}
-
-@keyframes contact-shake {
-  20%,
-  60% {
-    transform: translateX(-6px);
-  }
-  40%,
-  80% {
-    transform: translateX(6px);
-  }
-}
-
-.btn-gold.is-sending {
-  cursor: progress;
-  opacity: 0.85;
-}
-
-/* The icon flies off on send, and the check pops once the message is in. */
-.btn-gold i {
-  transition: transform 0.3s ease;
-}
-
-.btn-gold:hover:not(.is-sending, .is-sent) .bxs-send {
-  transform: translate(3px, -3px);
-}
-
-.btn-gold.is-sent i {
-  animation: contact-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@keyframes contact-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.4);
   }
 }
