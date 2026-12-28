@@ -75,11 +75,6 @@
       formControlName="message"
       [error]="fieldError(form.controls.message)"
     />
-    <p class="feedback" role="status">
-      @if (submitted()) {
-        Site de démonstration : aucune candidature n’est envoyée.
-      }
-    </p>
     <button uiButton variant="primary" type="submit" icon="bxs-send">
       Envoyer ma candidature
     </button>

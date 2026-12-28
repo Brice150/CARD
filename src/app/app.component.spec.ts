@@ -4,6 +4,20 @@ import { ContentService } from './core/content.service';
 import { mount, text } from './core/testing/mount';
 
 describe('AppComponent', () => {
+  // jsdom n’a pas `matchMedia`, que les notifications consultent, y compris à
+  // leur destruction : il reste en place pour tout le fichier.
+  beforeAll(() =>
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: () => ({
+        matches: false,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }),
+    }),
+  );
+  afterEach(() => vi.unstubAllGlobals());
+
   it('encadre la page de l’entête et du pied', async () => {
     const fixture = await mount(AppComponent);
     const element = fixture.nativeElement as HTMLElement;
@@ -24,6 +38,5 @@ describe('AppComponent', () => {
 
     expect(text(fixture)).toContain('indisponible');
     expect(reload).toHaveBeenCalled();
-    vi.unstubAllGlobals();
   });
 });

@@ -8,9 +8,9 @@
 
 Site vitrine avec carte de visite interactive, pages À propos, Contact et
 Recrutement. Angular 21 (zoneless), [Socle UI](https://github.com/Brice150/Socle-UI),
-Firebase Hosting.
+ngx-sonner, GitHub Pages.
 
-**En ligne :** [vitrine-immo.web.app](https://vitrine-immo.web.app/) (entreprise fictive)
+**En ligne :** [brice150.github.io/CARD](https://brice150.github.io/CARD/) (entreprise fictive)
 
 ## Un code, plusieurs entreprises
 
@@ -38,14 +38,8 @@ La couverture est verrouillée à 100 %.
 
 ## Déploiement
 
-Chaque push sur `main` construit et publie le site. Une fois le contenu privé
-en ligne, l’ancienne adresse GitHub Pages est remplacée par une redirection.
+Chaque push sur `main` construit le site et le publie sur GitHub Pages.
 
-Mise en route, une fois :
-
-1. Créer le projet Firebase `vitrine-immo` (ou reporter son nom dans
-   `.firebaserc`) et activer Hosting.
-2. Ajouter au dépôt le secret `FIREBASE_SERVICE_ACCOUNT` : la clé JSON d’un
-   compte de service autorisé à publier sur Hosting.
-3. Ajouter le secret `SITE_CONTENT` : le contenu privé, en JSON.
-4. Lancer le workflow **CI** depuis l’onglet Actions.
+Une fois, avant la première publication : ajouter au dépôt le secret
+`SITE_CONTENT`, le contenu privé en JSON. Sans lui, le déploiement s’arrête et
+le site en ligne reste en l’état.

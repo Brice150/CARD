@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SkipLinkComponent } from '@brice150/socle-ui/skip-link';
 import { ButtonComponent } from '@brice150/socle-ui/button';
+import { ToasterLabelsDirective } from '@brice150/socle-ui/toaster-labels';
+import { NgxSonnerToaster } from 'ngx-sonner';
 import { ContentService } from './core/content.service';
 import { FooterComponent } from './footer/footer.component';
 import { HeaderComponent } from './header/header.component';
@@ -14,6 +16,8 @@ import { HeaderComponent } from './header/header.component';
     FooterComponent,
     SkipLinkComponent,
     ButtonComponent,
+    NgxSonnerToaster,
+    ToasterLabelsDirective,
   ],
   template: `
     @if (content.failed()) {
@@ -31,6 +35,12 @@ import { HeaderComponent } from './header/header.component';
         <router-outlet />
       </main>
       <app-footer />
+      <ngx-sonner-toaster
+        uiToasterLabels
+        theme="dark"
+        position="bottom-center"
+        [closeButton]="true"
+      />
     }
   `,
   styles: `

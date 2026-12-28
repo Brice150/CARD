@@ -1,4 +1,5 @@
-import { mount, text } from '../core/testing/mount';
+import { toast } from 'ngx-sonner';
+import { mount } from '../core/testing/mount';
 import { RecruitmentComponent, SPONTANEOUS } from './recruitment.component';
 
 describe('RecruitmentComponent', () => {
@@ -28,8 +29,9 @@ describe('RecruitmentComponent', () => {
     const fixture = await mount(RecruitmentComponent);
     const component = fixture.componentInstance;
 
+    const info = vi.spyOn(toast, 'info');
     component.submit();
-    expect(component.submitted()).toBe(false);
+    expect(info).not.toHaveBeenCalled();
 
     component.form.setValue({
       name: 'Ada',
@@ -38,8 +40,9 @@ describe('RecruitmentComponent', () => {
       message: 'Bonjour',
     });
     component.submit();
-    await fixture.whenStable();
 
-    expect(text(fixture)).toContain('aucune candidature n’est envoyée');
+    expect(info).toHaveBeenCalledWith(
+      expect.stringContaining('aucune candidature'),
+    );
   });
 });

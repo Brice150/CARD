@@ -48,6 +48,3 @@ Thumbs.db
 # Contenus privés, écrits au déploiement depuis le secret SITE_CONTENT.
 /content/*.json
 
-# Firebase
-/.firebase
-*.log

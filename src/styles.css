@@ -317,3 +317,10 @@ a[uiButton] {
     animation: none;
   }
 }
+
+/* Notifications aux couleurs de la carte. */
+ngx-sonner-toaster [data-sonner-toast][data-styled='true'] {
+  border-color: var(--line-gold);
+  background: var(--surface-raised);
+  color: var(--text);
+}

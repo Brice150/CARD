@@ -134,12 +134,6 @@ form {
   gap: 16px;
 }
 
-.feedback {
-  min-height: 1.6em;
-  margin: 0;
-  color: var(--accent);
-}
-
 form button {
   align-self: flex-end;
 }

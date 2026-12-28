@@ -16,12 +16,11 @@ import { CopyButtonComponent } from '@brice150/socle-ui/copy-button';
 import { InputComponent } from '@brice150/socle-ui/input';
 import { SelectComponent } from '@brice150/socle-ui/select';
 import { TextareaComponent } from '@brice150/socle-ui/textarea';
+import { toast } from 'ngx-sonner';
 import { ContentService } from '../core/content.service';
 import { EmphasisComponent } from '../shared/emphasis.component';
 import { fieldError } from '../shared/field-error';
 import { RevealDirective } from '../shared/reveal.directive';
-
-export type SendStatus = 'idle' | 'sending' | 'sent' | 'demo' | 'error';
 
 @Component({
   selector: 'app-contact',
@@ -50,7 +49,7 @@ export class ContactComponent {
   readonly options = computed(() =>
     this.site().profiles.map(({ id, label }) => ({ value: id, label })),
   );
-  readonly status = signal<SendStatus>('idle');
+  readonly sending = signal(false);
   readonly fieldError = fieldError;
 
   /** Ignore une catégorie d'URL que l'entreprise ne propose pas. */
@@ -84,7 +83,7 @@ export class ContactComponent {
   }
 
   submit(): void {
-    if (this.status() === 'sending') {
+    if (this.sending()) {
       return;
     }
     if (this.form.invalid) {
@@ -94,12 +93,12 @@ export class ContactComponent {
 
     const { endpoint } = this.site().contact;
     if (!endpoint) {
-      this.status.set('demo');
+      toast.info('Site de démonstration : aucun message n’est envoyé.');
       this.clear();
       return;
     }
 
-    this.status.set('sending');
+    this.sending.set(true);
     const { name, category, email, subject, message } = this.form.getRawValue();
     const label = this.options().find(({ value }) => value === category)?.label;
 
@@ -113,11 +112,15 @@ export class ContactComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.status.set('sent');
+          this.sending.set(false);
+          toast.success('Message envoyé, merci !');
           this.clear();
         },
         // Le message est gardé pour que le visiteur puisse réessayer.
-        error: () => this.status.set('error'),
+        error: () => {
+          this.sending.set(false);
+          toast.error('Message non envoyé, réessayez.');
+        },
       });
   }
 

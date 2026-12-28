@@ -16,6 +16,7 @@ import {
 import { InputComponent } from '@brice150/socle-ui/input';
 import { SelectComponent } from '@brice150/socle-ui/select';
 import { TextareaComponent } from '@brice150/socle-ui/textarea';
+import { toast } from 'ngx-sonner';
 import { ContentService } from '../core/content.service';
 import { EmphasisComponent } from '../shared/emphasis.component';
 import { fieldError } from '../shared/field-error';
@@ -71,7 +72,6 @@ export class RecruitmentComponent {
     { value: SPONTANEOUS, label: 'Candidature spontanée' },
   ]);
 
-  readonly submitted = signal(false);
   readonly fieldError = fieldError;
   private readonly application =
     viewChild.required<ElementRef<HTMLElement>>('application');
@@ -91,7 +91,6 @@ export class RecruitmentComponent {
 
   apply(jobId: string): void {
     this.form.controls.job.setValue(jobId);
-    this.submitted.set(false);
     const section = this.application().nativeElement;
     section.scrollIntoView?.({ behavior: 'smooth' });
     section.focus({ preventScroll: true });
@@ -104,6 +103,6 @@ export class RecruitmentComponent {
       return;
     }
     this.form.reset();
-    this.submitted.set(true);
+    toast.info('Site de démonstration : aucune candidature n’est envoyée.');
   }
 }

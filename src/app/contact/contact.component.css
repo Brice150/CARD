@@ -126,16 +126,6 @@ form {
   gap: 12px;
 }
 
-.feedback {
-  min-height: 1.6em;
-  margin: 4px 0;
-  color: var(--accent);
-}
-
-.feedback.is-error {
-  color: var(--danger);
-}
-
 @media screen and (max-width: 860px) {
   .layout {
     grid-template-columns: 1fr;

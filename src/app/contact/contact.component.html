@@ -74,19 +74,6 @@
         formControlName="message"
         [error]="fieldError(form.controls.message)"
       />
-      <p class="feedback" role="status" [class.is-error]="status() === 'error'">
-        @switch (status()) {
-          @case ('sent') {
-            Message envoyé, merci !
-          }
-          @case ('demo') {
-            Site de démonstration : aucun message n’est envoyé.
-          }
-          @case ('error') {
-            Message non envoyé, réessayez.
-          }
-        }
-      </p>
       <div class="actions">
         <button uiButton type="button" icon="bx-reset" (click)="clear()">
           Effacer
@@ -96,7 +83,7 @@
           variant="primary"
           type="submit"
           icon="bxs-send"
-          [loading]="status() === 'sending'"
+          [loading]="sending()"
         >
           Envoyer le message
         </button>

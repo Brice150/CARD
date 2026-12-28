@@ -1,5 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { toast } from 'ngx-sonner';
 import { demoContent } from '../core/demo-content';
 import { mount, text } from '../core/testing/mount';
 import { ContactComponent } from './contact.component';
@@ -18,6 +19,8 @@ const message = {
 };
 
 describe('ContactComponent', () => {
+  afterEach(() => vi.restoreAllMocks());
+
   it('reprend la catégorie de l’URL, si elle existe', async () => {
     const fixture = await mount(ContactComponent, { category: 'particulier' });
     const { form } = fixture.componentInstance;
@@ -40,18 +43,20 @@ describe('ContactComponent', () => {
   it('n’envoie rien sur le site de démonstration', async () => {
     const fixture = await mount(ContactComponent);
     fixture.componentInstance.form.setValue(message);
+    const info = vi.spyOn(toast, 'info');
 
     fixture.componentInstance.submit();
-    await fixture.whenStable();
 
     TestBed.inject(HttpTestingController).verify();
-    expect(text(fixture)).toContain('aucun message n’est envoyé');
+    expect(info).toHaveBeenCalledWith(expect.stringContaining('démonstration'));
   });
 
   it('envoie une seule fois, puis confirme', async () => {
     const fixture = await mount(ContactComponent, {}, connected);
     const component = fixture.componentInstance;
     component.form.setValue(message);
+
+    const success = vi.spyOn(toast, 'success');
 
     component.submit();
     component.submit();
@@ -60,9 +65,9 @@ describe('ContactComponent', () => {
     );
     expect(request.request.body.name).toBe('Ada (Particulier)');
     request.flush({});
-    await fixture.whenStable();
 
-    expect(text(fixture)).toContain('Message envoyé, merci');
+    expect(success).toHaveBeenCalled();
+    expect(component.sending()).toBe(false);
   });
 
   it('garde le message quand l’envoi échoue', async () => {
@@ -70,13 +75,14 @@ describe('ContactComponent', () => {
     const component = fixture.componentInstance;
     component.form.setValue(message);
 
+    const error = vi.spyOn(toast, 'error');
+
     component.submit();
     TestBed.inject(HttpTestingController)
       .expectOne(connected.contact.endpoint)
       .flush('', { status: 500, statusText: 'Erreur' });
-    await fixture.whenStable();
 
     expect(component.form.controls.message.value).toBe('Bonjour');
-    expect(text(fixture)).toContain('Message non envoyé');
+    expect(error).toHaveBeenCalled();
   });
 });

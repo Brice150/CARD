@@ -86,11 +86,17 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # `pages` publie le site, `id-token` signe l'artefact remis à GitHub Pages.
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     concurrency:
       group: deploy-production
       cancel-in-progress: false
-    outputs:
-      has_content: ${{ steps.content.outputs.has_content }}
     steps:
       - uses: actions/checkout@v7
 
@@ -117,65 +123,23 @@ jobs:
           restore-keys: |
             angular-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
 
+      # Le postbuild recopie index.html en 404.html pour les liens profonds.
       - name: Build
         run: npm run build
 
-      # Le contenu privé vient d'un secret. Sans lui, seule la démonstration
-      # est publiée et l'ancienne adresse reste en l'état.
+      # Le contenu privé vient d'un secret. Sans lui, rien n'est publié : le
+      # site en ligne reste en l'état.
       - name: Add private content
-        id: content
         env:
           SITE_CONTENT: ${{ secrets.SITE_CONTENT }}
-        run: |
-          if [ -z "$SITE_CONTENT" ]; then
-            echo "::warning::Secret SITE_CONTENT absent : redirection non publiée."
-            echo "has_content=false" >> "$GITHUB_OUTPUT"
-          else
-            node tools/write-content.mjs dist/card/browser
-            echo "has_content=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@v3
-        with:
-          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-
-      # Le projet est celui de .firebaserc.
-      - name: Deploy to Firebase
-        run: >
-          npx --yes firebase-tools@14 deploy
-          --only hosting
-          --non-interactive
-          --force
-
-  # L'ancienne adresse GitHub Pages ne redirige qu'une fois le nouveau site en
-  # ligne avec son contenu : elle n'est jamais cassée.
-  redirect:
-    name: Redirect
-    needs: deploy
-    if: needs.deploy.outputs.has_content == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    # `pages` publie la page, `id-token` signe l'artefact remis à GitHub Pages.
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Build redirect
-        run: node tools/build-redirect.mjs
+        run: node tools/write-content.mjs dist/card/browser
 
       - uses: actions/configure-pages@v5
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist/redirect
+          path: dist/card/browser
 
       - name: Deploy to GitHub Pages
         id: deployment

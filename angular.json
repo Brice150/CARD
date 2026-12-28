@@ -48,7 +48,8 @@
                   "maximumError": "16kb"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "baseHref": "/CARD/"
             },
             "development": {
               "optimization": false,
