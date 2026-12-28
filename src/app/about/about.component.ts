@@ -1,17 +1,17 @@
-import { RevealDirective } from '../shared/directives/reveal.directive';
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Good } from '../core/interfaces/good';
-import { goods } from '../shared/data/goods';
-import { GoodComponent } from './good/good.component';
+import { ButtonComponent } from '@brice150/socle-ui/button';
+import { ContentService } from '../core/content.service';
+import { EmphasisComponent } from '../shared/emphasis.component';
+import { RevealDirective } from '../shared/reveal.directive';
 
 @Component({
   selector: 'app-about',
-  imports: [GoodComponent, RouterLink, RevealDirective],
+  imports: [RouterLink, ButtonComponent, EmphasisComponent, RevealDirective],
   templateUrl: './about.component.html',
   styleUrl: './about.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AboutComponent {
-  readonly goods: Good[] = goods;
+  readonly site = inject(ContentService).content;
 }

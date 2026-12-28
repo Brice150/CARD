@@ -13,10 +13,7 @@
         "build": {
           "builder": "@angular/build:application",
           "options": {
-            "outputPath": {
-              "base": "docs",
-              "browser": ""
-            },
+            "outputPath": "dist/card",
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": [],
@@ -24,14 +21,16 @@
             "assets": [
               "src/favicon.ico",
               "src/robots.txt",
-              "src/sitemap.xml",
-              "src/llm.txt",
-              "src/assets"
+              "src/assets",
+              {
+                "glob": "**/*",
+                "input": "content",
+                "output": "content"
+              }
             ],
             "styles": [
-              "@angular/material/prebuilt-themes/azure-blue.css",
-              "src/styles.css",
-              "node_modules/ngx-toastr/toastr.css"
+              "node_modules/boxicons/css/boxicons.min.css",
+              "src/styles.css"
             ],
             "scripts": []
           },
@@ -50,7 +49,7 @@
                 }
               ],
               "outputHashing": "all",
-              "baseHref": "https://Brice150.github.io/CARD/"
+              "baseHref": "/CARD/"
             },
             "development": {
               "optimization": false,
@@ -137,7 +136,9 @@
     }
   },
   "cli": {
-    "cache": { "environment": "all" },
+    "cache": {
+      "environment": "all"
+    },
     "analytics": false,
     "schematicCollections": ["angular-eslint"]
   }

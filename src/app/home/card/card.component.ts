@@ -2,18 +2,12 @@ import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
-  computed,
   DestroyRef,
   inject,
   signal,
 } from '@angular/core';
-import { environment } from '../../../environments/environment';
-import { Enterprise } from '../../core/interfaces/enterprise';
-import { enterprise } from '../../shared/data/enterprise';
-import {
-  COPIED_FEEDBACK,
-  CopyTextDirective,
-} from '../../shared/directives/copy-text.directive';
+import { CopyButtonComponent } from '@brice150/socle-ui/copy-button';
+import { ContentService } from '../../core/content.service';
 
 /** Inclinaison maximale de la carte sous le pointeur, en degrés. */
 export const MAX_TILT = 8;
@@ -21,58 +15,24 @@ export const MAX_TILT = 8;
 export const DEMO_DELAY = 1400;
 export const DEMO_HOLD = 2600;
 
-type Contact = 'phone' | 'email';
-
 @Component({
   selector: 'app-card',
-  imports: [CopyTextDirective],
+  imports: [CopyButtonComponent],
   templateUrl: './card.component.html',
   styleUrl: './card.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CardComponent {
-  readonly imagePath = environment.imagePath;
-  readonly enterprise: Enterprise = enterprise;
-  /** Le titre du verso, découpé autour de son esperluette. */
-  readonly titleBackParts = enterprise.titleBack
-    .split('&')
-    .map((part) => part.trim());
+  readonly site = inject(ContentService).content;
 
-  /** Verso visible. La carte ne tourne plus seule : c'est le visiteur qui la retourne. */
+  /** Verso visible. */
   readonly flipped = signal(false);
   /** Inclinaison suivant le pointeur. */
   readonly tilt = signal({ x: 0, y: 0 });
 
-  readonly phones: string[] = enterprise.phoneNumbers
-    .split('|')
-    .map((phone) => phone.trim());
-  /** Dernière coordonnée copiée, le temps d'afficher sa coche. */
-  readonly copied = signal<string | null>(null);
-  /** Coordonnée survolée : l'infobulle dit ce que fera le clic. */
-  readonly hovered = signal<Contact | null>(null);
-
-  readonly hint = computed(() => {
-    if (this.copied()) {
-      return 'Copié !';
-    }
-    switch (this.hovered()) {
-      case 'phone':
-        return 'Cliquez pour copier ce numéro';
-      case 'email':
-        return 'Cliquez pour copier l’adresse e-mail';
-      default:
-        return this.flipped()
-          ? 'Cliquez pour revenir au recto'
-          : 'Cliquez pour voir nos coordonnées';
-    }
-  });
-
   private demo: ReturnType<typeof setTimeout>[] = [];
-  private copiedTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
-    const destroyRef = inject(DestroyRef);
-
     // Un seul aller-retour à l'arrivée, pour montrer que la carte a deux faces.
     afterNextRender(() => {
       if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
@@ -84,10 +44,7 @@ export class CardComponent {
         setTimeout(() => this.flipped.set(false), DEMO_DELAY + DEMO_HOLD),
       ];
     });
-    destroyRef.onDestroy(() => {
-      this.stopDemo();
-      clearTimeout(this.copiedTimer);
-    });
+    inject(DestroyRef).onDestroy(() => this.stopDemo());
   }
 
   toggle(): void {
@@ -98,17 +55,10 @@ export class CardComponent {
   /** Un clic sur la carte la retourne, sauf sur une coordonnée à copier. */
   onCardClick(event: MouseEvent): void {
     if ((event.target as Element).closest('button')) {
+      this.stopDemo();
       return;
     }
     this.toggle();
-  }
-
-  /** Une coordonnée vient d'être copiée : l'infobulle et l'icône le confirment. */
-  onCopied(value: string): void {
-    this.stopDemo();
-    this.copied.set(value);
-    clearTimeout(this.copiedTimer);
-    this.copiedTimer = setTimeout(() => this.copied.set(null), COPIED_FEEDBACK);
   }
 
   /** Seule une souris incline la carte : au doigt, le geste sert à la retourner. */

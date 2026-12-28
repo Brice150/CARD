@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { environment } from '../../environments/environment';
+import { ContentService } from '../core/content.service';
 
 @Component({
   selector: 'app-header',
@@ -10,5 +10,5 @@ import { environment } from '../../environments/environment';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HeaderComponent {
-  readonly imagePath = environment.imagePath;
+  readonly site = inject(ContentService).content;
 }

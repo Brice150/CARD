@@ -1,17 +1,16 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Enterprise } from '../core/interfaces/enterprise';
-import { enterprise } from '../shared/data/enterprise';
-import { CopyTextDirective } from '../shared/directives/copy-text.directive';
+import { CopyButtonComponent } from '@brice150/socle-ui/copy-button';
+import { ContentService } from '../core/content.service';
 
 @Component({
   selector: 'app-footer',
-  imports: [RouterLink, CopyTextDirective],
+  imports: [RouterLink, CopyButtonComponent],
   templateUrl: './footer.component.html',
   styleUrl: './footer.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FooterComponent {
-  readonly enterprise: Enterprise = enterprise;
+  readonly site = inject(ContentService).content;
   readonly year = new Date().getFullYear();
 }

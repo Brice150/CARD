@@ -41,8 +41,7 @@ footer {
   gap: 10px;
 }
 
-.links a,
-.links .copy {
+.links a {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -52,24 +51,12 @@ footer {
   transition: color 0.2s ease;
 }
 
-/* L'adresse se copie au clic : un bouton qui garde l'allure des liens. */
-.links .copy {
-  padding: 0;
-  border: 0;
-  background: none;
-  font-family: inherit;
-  cursor: copy;
-}
-
-.links a i,
-.links .copy i {
+.links a i {
   font-size: 18px;
   color: var(--accent);
 }
 
-.links a:hover,
-.links .copy:hover,
-.links .copy.is-copied {
+.links a:hover {
   color: var(--accent);
 }
 

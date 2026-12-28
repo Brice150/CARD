@@ -1,14 +1,24 @@
-import { RevealDirective } from '../shared/directives/reveal.directive';
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ButtonComponent } from '@brice150/socle-ui/button';
+import { ContentService } from '../core/content.service';
+import { EmphasisComponent } from '../shared/emphasis.component';
+import { RevealDirective } from '../shared/reveal.directive';
 import { CardComponent } from './card/card.component';
-import { ClientsComponent } from './clients/clients.component';
 
 @Component({
   selector: 'app-home',
-  imports: [CardComponent, ClientsComponent, RouterLink, RevealDirective],
+  imports: [
+    CardComponent,
+    RouterLink,
+    ButtonComponent,
+    EmphasisComponent,
+    RevealDirective,
+  ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class HomeComponent {}
+export class HomeComponent {
+  readonly site = inject(ContentService).content;
+}

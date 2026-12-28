@@ -1,0 +1,82 @@
+<header class="page-head reveal" appReveal style="--delay: 0s">
+  <p class="eyebrow">Recrutement</p>
+  <h1 class="display"><app-emphasis [text]="recruitment().title" /></h1>
+  <p class="lead">{{ recruitment().lead }}</p>
+</header>
+
+<ul class="perks reveal" appReveal style="--delay: 0.1s">
+  @for (perk of recruitment().perks; track perk.title) {
+    <li class="card-hover">
+      <i class="hover-icon bx {{ perk.icon }}" aria-hidden="true"></i>
+      <h2>{{ perk.title }}</h2>
+      <p>{{ perk.text }}</p>
+    </li>
+  }
+</ul>
+
+<section class="offers reveal" appReveal style="--delay: 0.2s">
+  <h2 class="display">Nos offres</h2>
+  <ui-filter-chips [chips]="filters()" [(value)]="contract" />
+  <div class="jobs">
+    @for (job of jobs(); track job.id) {
+      <article class="job card-hover">
+        <p class="meta">{{ job.contract }} · {{ job.location }}</p>
+        <h3>{{ job.title }}</h3>
+        <p>{{ job.summary }}</p>
+        <ul>
+          @for (mission of job.missions; track mission) {
+            <li>
+              <i class="bx bx-check" aria-hidden="true"></i>
+              {{ mission }}
+            </li>
+          }
+        </ul>
+        <button
+          uiButton
+          type="button"
+          [attr.aria-label]="'Postuler : ' + job.title"
+          (click)="apply(job.id)"
+        >
+          Postuler
+        </button>
+      </article>
+    }
+  </div>
+</section>
+
+<section
+  #application
+  class="application reveal"
+  appReveal
+  style="--delay: 0.3s"
+  tabindex="-1"
+  aria-labelledby="application-title"
+>
+  <h2 class="display" id="application-title">Votre candidature</h2>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="row">
+      <ui-input
+        label="Nom"
+        formControlName="name"
+        autocomplete="name"
+        [error]="fieldError(form.controls.name)"
+      />
+      <ui-input
+        label="E-mail"
+        type="email"
+        formControlName="email"
+        autocomplete="email"
+        [error]="fieldError(form.controls.email)"
+      />
+    </div>
+    <ui-select label="Poste" formControlName="job" [options]="options()" />
+    <ui-textarea
+      label="Quelques mots sur vous"
+      formControlName="message"
+      [error]="fieldError(form.controls.message)"
+    />
+    <button uiButton variant="primary" type="submit" icon="bxs-send">
+      Envoyer ma candidature
+    </button>
+  </form>
+</section>

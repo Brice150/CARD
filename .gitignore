@@ -41,8 +41,10 @@ testem.log
 .DS_Store
 Thumbs.db
 
-# Sortie de build, publiée par la CI comme artefact GitHub Pages.
-/docs
 
 # Réglages locaux de Claude Code
 /.claude
+
+# Contenus privés, écrits au déploiement depuis le secret SITE_CONTENT.
+/content/*.json
+

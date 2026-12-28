@@ -1,42 +1,54 @@
+import { provideZonelessChangeDetection } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import {
+  provideRouter,
+  Router,
+  withComponentInputBinding,
+} from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
+import { ContentService } from './core/content.service';
+import { demoContent } from './core/demo-content';
 
 describe('routes', () => {
-  it('charge chaque page à la demande plutôt qu’au démarrage', () => {
-    const pages = routes.filter((route) => route.path !== '**');
+  async function visit(url: string): Promise<string> {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(url);
+    return TestBed.inject(Router).url;
+  }
 
-    expect(pages.length).toBeGreaterThan(0);
-    for (const page of pages) {
-      expect(page.loadComponent, `route ${page.path}`).toBeDefined();
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      providers: [
+        provideZonelessChangeDetection(),
+        provideRouter(routes, withComponentInputBinding()),
+      ],
+    }),
+  );
+
+  it('garde le paramètre de contenu lors d’une redirection', async () => {
+    expect(await visit('/inconnue?ref=carte')).toBe('/home?ref=carte');
+  });
+
+  it('ouvre chaque page', async () => {
+    const harness = await RouterTestingHarness.create();
+    for (const url of [
+      '/about',
+      '/contact',
+      '/contact/particulier',
+      '/recrutement',
+    ]) {
+      await harness.navigateByUrl(url);
+      expect(TestBed.inject(Router).url).toBe(url);
     }
   });
 
-  it('précharge les pages du menu, et elles seules', () => {
-    const preloaded = routes
-      .filter((route) => route.data?.['preload'] === true)
-      .map((route) => route.path);
+  it('ferme le recrutement quand l’entreprise ne recrute pas', async () => {
+    TestBed.inject(ContentService).content.set({
+      ...demoContent,
+      recruitment: undefined,
+    });
 
-    expect(preloaded).toEqual([
-      'home',
-      'about',
-      'contact',
-      'contact/:category',
-    ]);
-  });
-
-  it('renvoie une adresse inconnue vers l’accueil, en dernier recours', () => {
-    const fallback = routes[routes.length - 1];
-
-    expect(fallback.path).toBe('**');
-    expect(fallback.redirectTo).toBe('home');
-  });
-
-  it('résout chaque page vers un composant qui existe vraiment', async () => {
-    const pages = routes.filter((route) => route.loadComponent);
-
-    for (const page of pages) {
-      const loaded = await page.loadComponent!();
-
-      expect(loaded, `route ${page.path}`).toEqual(expect.any(Function));
-    }
+    expect(await visit('/recrutement?ref=carte')).toBe('/home?ref=carte');
   });
 });

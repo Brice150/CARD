@@ -71,11 +71,6 @@
   font-size: 16px;
 }
 
-.tooltip.is-copied {
-  border-color: rgba(127, 214, 154, 0.5);
-  color: #7fd69a;
-}
-
 @media (hover: hover) {
   .stage:hover .tooltip {
     opacity: 1;
@@ -84,8 +79,7 @@
   }
 }
 
-:host:has(.flip-button:focus-visible) .tooltip,
-:host:has(.copy:focus-visible) .tooltip {
+:host:has(.flip-button:focus-visible) .tooltip {
   opacity: 1;
   transform: translate(-50%, -100%);
 }
@@ -98,7 +92,6 @@
 
 /* Bouton réservé au clavier et aux lecteurs d'écran : la souris et le doigt
    retournent la carte en cliquant dessus. */
-.sr-only,
 .flip-button {
   position: absolute;
   width: 1px;
@@ -158,7 +151,7 @@ section.is-flipped {
       rgba(246, 226, 122, 0.1),
       transparent 60%
     ),
-    var(--secondary);
+    var(--ink);
 }
 
 .front::after {
@@ -202,25 +195,17 @@ section.is-flipped {
 }
 
 .back .head {
-  margin-top: 9%;
+  margin-top: 6%;
   text-align: center;
 }
 
 .back h2 {
   margin: 0 12px;
   font-family: var(--font-display);
-  font-size: clamp(18px, 4.6vw, 26px);
+  font-size: clamp(14px, 4vw, 20px);
   font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--secondary);
-}
-
-.back h2 .amp {
-  margin: 0 0.1em;
-  font-family: var(--font-body);
-  font-weight: 300;
-  letter-spacing: 0;
-  color: var(--accent-strong);
+  letter-spacing: 0.08em;
+  color: var(--ink);
 }
 
 .back .head p {
@@ -234,7 +219,7 @@ section.is-flipped {
 .back .gold-line {
   width: 60%;
   height: 2px;
-  margin: 5% 0;
+  margin: 3% 0;
   background: var(--gold-gradient);
 }
 
@@ -242,7 +227,7 @@ section.is-flipped {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 2px;
 }
 
 .back .flex {
@@ -251,61 +236,17 @@ section.is-flipped {
   gap: 10px;
   font-size: clamp(12px, 3vw, 15px);
   font-weight: 500;
-  color: var(--secondary);
+  color: var(--ink);
   text-decoration: none;
-}
-
-/* Coordonnées copiables : un bouton qui garde l'allure du texte. */
-.back .copy {
-  padding: 2px 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: copy;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 4px;
-  transition:
-    text-decoration-color 0.2s ease,
-    color 0.2s ease;
-}
-
-.back .copy:hover,
-.back .copy:focus-visible {
-  text-decoration-color: var(--accent-strong);
-}
-
-.back .copy:focus-visible {
-  outline: 2px solid var(--accent-strong);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-.back .copy.is-copied {
-  color: #3f8f5a;
-  text-decoration-color: currentColor;
 }
 
 .back .separator {
   color: #b5b6b9;
 }
 
-.back .flex .bx-check {
-  color: #3f8f5a;
-  animation: copied-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@keyframes copied-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-}
-
 .back .flex i {
   font-size: 18px;
-  color: var(--accent-strong);
+  color: var(--gold-deep);
 }
 
 .back .band {
@@ -317,7 +258,7 @@ section.is-flipped {
   justify-content: center;
   align-items: center;
   height: 16%;
-  background: var(--secondary);
+  background: var(--ink);
 }
 
 .back .band img {

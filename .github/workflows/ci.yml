@@ -123,18 +123,23 @@ jobs:
           restore-keys: |
             angular-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
 
-      # Le build écrit dans docs/ avec le base href du site publié ; le
-      # postbuild recopie index.html en 404.html pour les liens profonds, et
-      # robots.txt, sitemap.xml et llm.txt suivent comme assets d'angular.json.
+      # Le postbuild recopie index.html en 404.html pour les liens profonds.
       - name: Build
         run: npm run build
+
+      # Le contenu privé vient d'un secret. Sans lui, rien n'est publié : le
+      # site en ligne reste en l'état.
+      - name: Add private content
+        env:
+          SITE_CONTENT: ${{ secrets.SITE_CONTENT }}
+        run: node tools/write-content.mjs dist/card/browser
 
       - uses: actions/configure-pages@v5
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: docs
+          path: dist/card/browser
 
       - name: Deploy to GitHub Pages
         id: deployment

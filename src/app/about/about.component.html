@@ -1,55 +1,48 @@
 <header class="page-head reveal" appReveal style="--delay: 0s">
   <p class="eyebrow">À propos</p>
-  <h1 class="display">Une SCI familiale, <em>une vision commune</em>.</h1>
+  <h1 class="display"><app-emphasis [text]="site().about.title" /></h1>
 </header>
 
 <section class="company reveal" appReveal style="--delay: 0.1s">
   <div class="story">
     <div class="title">
       <i class="bx bxs-briefcase-alt" aria-hidden="true"></i>
-      <h2>Société & Gérants</h2>
+      <h2>{{ site().about.heading }}</h2>
     </div>
-    <p>
-      Fondée le 11 janvier 2024, <span>LECOMTE INVESTMENTS</span> est une
-      société civile immobilière familiale inscrite au R.C.S de Caen sous le
-      SIRET 983 377 037 00012. Cette société reflète notre ambition commune de
-      bâtir un patrimoine immobilier solide et durable.
-    </p>
-    <p>
-      La SCI est dirigée par <span>Brice et Pierre Lecomte</span>, deux associés
-      gérants partageant une vision stratégique et une passion pour
-      l’investissement immobilier. Leur expertise et leur engagement familial
-      sont les piliers de cette aventure entrepreneuriale.
-    </p>
+    @for (paragraph of site().about.paragraphs; track paragraph) {
+      <p>{{ paragraph }}</p>
+    }
   </div>
   <dl class="facts">
-    <div>
-      <dt>Création</dt>
-      <dd>11 janvier 2024</dd>
-    </div>
-    <div>
-      <dt>Forme</dt>
-      <dd>Société civile immobilière</dd>
-    </div>
-    <div>
-      <dt>Siège</dt>
-      <dd>Caen, Normandie</dd>
-    </div>
-    <div>
-      <dt>Gérants</dt>
-      <dd>Brice & Pierre Lecomte</dd>
-    </div>
+    @for (fact of site().about.facts; track fact.label) {
+      <div>
+        <dt>{{ fact.label }}</dt>
+        <dd>{{ fact.value }}</dd>
+      </div>
+    }
   </dl>
 </section>
 
 <section class="reveal" appReveal style="--delay: 0.2s">
   <div class="title">
     <i class="bx bxs-building-house" aria-hidden="true"></i>
-    <h2>Biens Ciblés</h2>
+    <h2>{{ site().about.goodsTitle }}</h2>
   </div>
   <div class="goods">
-    @for (good of goods; track good.name) {
-      <app-good [good]="good"></app-good>
+    @for (good of site().about.goods; track good.name) {
+      <figure>
+        <img
+          [src]="good.image"
+          [alt]="good.name"
+          width="400"
+          height="300"
+          loading="lazy"
+          decoding="async"
+        />
+        <figcaption>
+          <h3>{{ good.name }}</h3>
+        </figcaption>
+      </figure>
     }
   </div>
 </section>
@@ -57,49 +50,33 @@
 <section class="reveal" appReveal style="--delay: 0.3s">
   <div class="title">
     <i class="bx bxs-donate-heart" aria-hidden="true"></i>
-    <h2>Nos Valeurs</h2>
+    <h2>Nos valeurs</h2>
   </div>
   <ul class="values">
-    <li class="card-hover">
-      <i class="hover-icon bx bx-show" aria-hidden="true"></i>
-      <span>Transparence</span>
-      <p>
-        Garantir une communication ouverte et sincère avec nos partenaires et
-        locataires.
-      </p>
-    </li>
-    <li class="card-hover">
-      <i class="hover-icon bx bxs-group" aria-hidden="true"></i>
-      <span>Engagement familial</span>
-      <p>Construire un patrimoine solide et prospère.</p>
-    </li>
-    <li class="card-hover">
-      <i class="hover-icon bx bxs-star" aria-hidden="true"></i>
-      <span>Qualité</span>
-      <p>Proposer des biens confortables et bien entretenus.</p>
-    </li>
-    <li class="card-hover">
-      <i class="hover-icon bx bx-trending-up" aria-hidden="true"></i>
-      <span>Vision à long terme</span>
-      <p>Privilégier des investissements stables et durables.</p>
-    </li>
+    @for (value of site().about.values; track value.title) {
+      <li class="card-hover">
+        <i class="hover-icon bx {{ value.icon }}" aria-hidden="true"></i>
+        <span>{{ value.title }}</span>
+        <p>{{ value.text }}</p>
+      </li>
+    }
   </ul>
-  <blockquote>
-    Chez <span>LECOMTE INVESTMENTS</span>, nous croyons qu’un patrimoine
-    immobilier de qualité repose sur une gestion éthique et responsable,
-    orientée vers la satisfaction des locataires et la valorisation durable des
-    investissements. Cette vision guide nos décisions pour bâtir un avenir
-    solide et prometteur.
-  </blockquote>
+  <blockquote>{{ site().about.quote }}</blockquote>
 </section>
 
 <aside class="cta card-hover reveal" appReveal style="--delay: 0.4s">
   <div>
-    <h2 class="display">Un projet immobilier ?</h2>
-    <p>Échangeons ensemble, nous vous répondons sous 48h.</p>
+    <h2 class="display">{{ site().about.cta.title }}</h2>
+    <p>{{ site().about.cta.text }}</p>
   </div>
-  <a class="btn btn-gold" routerLink="/contact" title="Contactez-nous">
-    <i class="bx bxs-envelope" aria-hidden="true"></i>
-    <span>Contactez-nous</span>
+  <a
+    uiButton
+    variant="primary"
+    size="lg"
+    icon="bxs-envelope"
+    routerLink="/contact"
+    queryParamsHandling="preserve"
+  >
+    Contactez-nous
   </a>
 </aside>

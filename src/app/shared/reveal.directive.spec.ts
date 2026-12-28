@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ComponentFixture } from '@angular/core/testing';
-import { mount } from '../../core/testing/mount';
+import { mount } from '../core/testing/mount';
 import { RevealDirective } from './reveal.directive';
 
 @Component({

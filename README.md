@@ -1,95 +1,45 @@
 <div align="center">
-<img height="130px" width="130px" src="./src/assets/images/Logo.webp">
+<img height="130" width="130" src="./src/assets/images/logo-aurele.svg" alt="">
 </div>
 
-# CARD, un site web d’entreprise avec une carte de visite interactive
+# CARD, un site d’entreprise paramétrable
 
 [![CI](https://github.com/Brice150/CARD/actions/workflows/ci.yml/badge.svg)](https://github.com/Brice150/CARD/actions/workflows/ci.yml)
 
-Frontend : Angular
-<br>
+Site vitrine avec carte de visite interactive, pages À propos, Contact et
+Recrutement. Angular 21 (zoneless), [Socle UI](https://github.com/Brice150/Socle-UI),
+ngx-sonner, GitHub Pages.
 
-<details>
-  <summary>Features</summary>
+**En ligne :** [brice150.github.io/CARD](https://brice150.github.io/CARD/) (entreprise fictive)
 
-### 🏠 Accueil
+## Un code, plusieurs entreprises
 
-- Visualisation d’une carte de visite animée (effet flip) sur la page d’accueil
+Tout ce que le site affiche vient d’un objet `SiteContent`
+(`src/app/core/content.model.ts`). Sans paramètre, c’est la démonstration
+(`demo-content.ts`). Avec `?ref=<nom>`, le site lit `content/<nom>.json`.
+La section `recruitment` est facultative : sans elle, ni page ni lien.
+Sans `contact.endpoint`, le formulaire n’envoie rien.
 
----
+Un contenu privé ne se range pas dans le dépôt : la CI l’écrit dans le site
+construit depuis le secret `SITE_CONTENT`. En local, déposer le fichier dans
+`content/carte.json` (ignoré par git), puis ouvrir `/?ref=carte`.
 
-### ℹ️ À propos
-
-- Consultation des informations sur l’entreprise
-
----
-
-### 📬 Contact
-
-- Accès à un formulaire de contact avec validation des champs
-
----
-
-</details>
-
-<details>
-  <summary>Installation locale</summary>
-
-### Cloner le projet
+## Développer
 
 ```bash
-  git clone https://github.com/Brice150/CARD.git
+npm install
+npm start
+npm run test:ci
+npm run format:check
+npm run lint
 ```
 
-### Installer les dépendances
+La couverture est verrouillée à 100 %.
 
-```bash
-  npm install
-```
+## Déploiement
 
-### Lancer l'application
+Chaque push sur `main` construit le site et le publie sur GitHub Pages.
 
-```bash
-  ng serve -o
-```
-
-### Lancer les tests
-
-```bash
-  npm test
-```
-
-### Vérifier le formatage et le style
-
-```bash
-  npm run format:check
-  npm run lint
-```
-
-</details>
-
-<details>
-  <summary>Qualité et tests</summary>
-
-### Socle technique
-
-Angular 21, composants autonomes, détection de changement **zoneless**, routes chargées à la
-demande. Les entrées et sorties des composants passent par les fonctions `input()` et `output()`,
-les requêtes de vue par `viewChild()` : aucun décorateur de ce type ne subsiste.
-
-### Couverture
-
-La suite tourne sous **Vitest** et la couverture est verrouillée : le lancement échoue sous
-**100 %** sur les quatre compteurs. Elle ne peut donc pas baisser sans que la CI le refuse.
-
-```bash
-  npm run test:ci
-```
-
-### Intégration continue
-
-Chaque push et chaque pull request déclenchent un job unique : installation, vérification du
-formatage Prettier, ESLint, tests unitaires sur jsdom, puis build de production. Un nouveau
-push sur une branche annule le run encore en cours.
-
-</details>
+Une fois, avant la première publication : ajouter au dépôt le secret
+`SITE_CONTENT`, le contenu privé en JSON. Sans lui, le déploiement s’arrête et
+le site en ligne reste en l’état.
