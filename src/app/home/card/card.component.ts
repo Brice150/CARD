@@ -1,6 +1,5 @@
 import {
   afterNextRender,
-  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   inject,
@@ -20,7 +19,6 @@ export const DEMO_HOLD = 2600;
   imports: [CopyButtonComponent],
   templateUrl: './card.component.html',
   styleUrl: './card.component.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CardComponent {
   readonly site = inject(ContentService).content;

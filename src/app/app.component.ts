@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SkipLinkComponent } from '@brice150/socle-ui/skip-link';
 import { ButtonComponent } from '@brice150/socle-ui/button';
@@ -53,7 +53,6 @@ import { HeaderComponent } from './header/header.component';
       text-align: center;
     }
   `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppComponent {
   readonly content = inject(ContentService);

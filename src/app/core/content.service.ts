@@ -1,4 +1,4 @@
-import { DOCUMENT, Injectable, inject, signal } from '@angular/core';
+import { DOCUMENT, inject, signal, Service } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { SiteContent } from './content.model';
 import { demoContent } from './demo-content';
@@ -14,7 +14,7 @@ export function contentKey(search: string): string | null {
   return key && /^[a-z0-9-]+$/.test(key) ? key : null;
 }
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class ContentService {
   private readonly document = inject(DOCUMENT);
   private readonly title = inject(Title);
