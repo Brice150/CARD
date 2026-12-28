@@ -23,7 +23,7 @@
     "@angular/forms": "^22.3.4",
     "@angular/platform-browser": "^22.3.4",
     "@angular/router": "^22.3.4",
-    "@brice150/socle-ui": "^1.5.0",
+    "@brice150/socle-ui": "^1.5.1",
     "boxicons": "^2.1.4",
     "ngx-sonner": "^3.2.0",
     "rxjs": "~7.8.0",
