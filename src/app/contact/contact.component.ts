@@ -1,6 +1,5 @@
 import { HttpClient } from '@angular/common/http';
 import {
-  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   computed,
@@ -45,7 +44,6 @@ const EMPTY = { name: '', email: '', subject: '', message: '' };
   ],
   templateUrl: './contact.component.html',
   styleUrl: './contact.component.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ContactComponent {
   private readonly http = inject(HttpClient);

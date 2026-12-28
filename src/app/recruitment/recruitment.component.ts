@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   ElementRef,
   computed,
@@ -48,7 +47,6 @@ const EMPTY = { name: '', email: '', job: SPONTANEOUS, message: '' };
   ],
   templateUrl: './recruitment.component.html',
   styleUrl: './recruitment.component.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecruitmentComponent {
   readonly site = inject(ContentService).content;

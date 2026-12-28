@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ButtonComponent } from '@brice150/socle-ui/button';
 import { ContentService } from '../core/content.service';
@@ -17,7 +17,6 @@ import { CardComponent } from './card/card.component';
   ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeComponent {
   readonly site = inject(ContentService).content;
