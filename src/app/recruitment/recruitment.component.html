@@ -53,27 +53,27 @@
   aria-labelledby="application-title"
 >
   <h2 class="display" id="application-title">Votre candidature</h2>
-  <form [formGroup]="form" (ngSubmit)="submit()">
+  <form novalidate (submit)="$event.preventDefault(); submit()">
     <div class="row">
       <ui-input
         label="Nom"
-        formControlName="name"
+        [formField]="form.name"
         autocomplete="name"
-        [error]="fieldError(form.controls.name)"
+        [error]="fieldError(form.name())"
       />
       <ui-input
         label="E-mail"
         type="email"
-        formControlName="email"
+        [formField]="form.email"
         autocomplete="email"
-        [error]="fieldError(form.controls.email)"
+        [error]="fieldError(form.email())"
       />
     </div>
-    <ui-select label="Poste" formControlName="job" [options]="options()" />
+    <ui-select label="Poste" [formField]="form.job" [options]="options()" />
     <ui-textarea
       label="Quelques mots sur vous"
-      formControlName="message"
-      [error]="fieldError(form.controls.message)"
+      [formField]="form.message"
+      [error]="fieldError(form.message())"
     />
     <button uiButton variant="primary" type="submit" icon="bxs-send">
       Envoyer ma candidature

@@ -41,38 +41,38 @@
   </aside>
 
   <section class="reveal" appReveal style="--delay: 0.2s">
-    <form [formGroup]="form" (ngSubmit)="submit()">
+    <form novalidate (submit)="$event.preventDefault(); submit()">
       <div class="row">
         <ui-input
           label="Nom"
-          formControlName="name"
+          [formField]="form.name"
           autocomplete="name"
-          [error]="fieldError(form.controls.name)"
+          [error]="fieldError(form.name())"
         />
         <ui-select
           label="Catégorie"
           placeholder="Choisissez"
-          formControlName="category"
+          [formField]="form.category"
           [options]="options()"
-          [error]="fieldError(form.controls.category)"
+          [error]="fieldError(form.category())"
         />
       </div>
       <ui-input
         label="E-mail"
         type="email"
-        formControlName="email"
+        [formField]="form.email"
         autocomplete="email"
-        [error]="fieldError(form.controls.email)"
+        [error]="fieldError(form.email())"
       />
       <ui-input
         label="Objet"
-        formControlName="subject"
-        [error]="fieldError(form.controls.subject)"
+        [formField]="form.subject"
+        [error]="fieldError(form.subject())"
       />
       <ui-textarea
         label="Message"
-        formControlName="message"
-        [error]="fieldError(form.controls.message)"
+        [formField]="form.message"
+        [error]="fieldError(form.message())"
       />
       <div class="actions">
         <button uiButton type="button" icon="bx-reset" (click)="clear()">

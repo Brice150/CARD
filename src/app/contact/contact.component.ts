@@ -4,13 +4,20 @@ import {
   Component,
   DestroyRef,
   computed,
-  effect,
+  linkedSignal,
   inject,
   input,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  email,
+  form,
+  FormField,
+  maxLength,
+  minLength,
+  required,
+} from '@angular/forms/signals';
 import { ButtonComponent } from '@brice150/socle-ui/button';
 import { CopyButtonComponent } from '@brice150/socle-ui/copy-button';
 import { InputComponent } from '@brice150/socle-ui/input';
@@ -22,10 +29,12 @@ import { EmphasisComponent } from '../shared/emphasis.component';
 import { fieldError } from '../shared/field-error';
 import { RevealDirective } from '../shared/reveal.directive';
 
+const EMPTY = { name: '', email: '', subject: '', message: '' };
+
 @Component({
   selector: 'app-contact',
   imports: [
-    ReactiveFormsModule,
+    FormField,
     ButtonComponent,
     CopyButtonComponent,
     InputComponent,
@@ -59,35 +68,34 @@ export class ContactComponent {
       '',
   );
 
-  readonly form = inject(FormBuilder).nonNullable.group({
-    name: [
-      '',
-      [Validators.required, Validators.minLength(2), Validators.maxLength(50)],
-    ],
-    category: ['', [Validators.required]],
-    email: ['', [Validators.required, Validators.email]],
-    subject: [
-      '',
-      [Validators.required, Validators.minLength(2), Validators.maxLength(50)],
-    ],
-    message: [
-      '',
-      [Validators.required, Validators.minLength(4), Validators.maxLength(500)],
-    ],
+  /** La catégorie suit l'URL ; le reste de la saisie reste en place. */
+  readonly model = linkedSignal<string, typeof EMPTY & { category: string }>({
+    source: () => this.selectedCategory(),
+    computation: (category, previous) => ({
+      ...(previous?.value ?? EMPTY),
+      category,
+    }),
   });
-
-  constructor() {
-    effect(() => {
-      this.form.controls.category.setValue(this.selectedCategory());
-    });
-  }
+  readonly form = form(this.model, (path) => {
+    for (const text of [path.name, path.subject]) {
+      required(text);
+      minLength(text, 2);
+      maxLength(text, 50);
+    }
+    required(path.category);
+    required(path.email);
+    email(path.email);
+    required(path.message);
+    minLength(path.message, 4);
+    maxLength(path.message, 500);
+  });
 
   submit(): void {
     if (this.sending()) {
       return;
     }
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
+    if (this.form().invalid()) {
+      this.form().markAsTouched();
       return;
     }
 
@@ -99,7 +107,7 @@ export class ContactComponent {
     }
 
     this.sending.set(true);
-    const { name, category, email, subject, message } = this.form.getRawValue();
+    const { name, category, email, subject, message } = this.model();
     const label = this.options().find(({ value }) => value === category)?.label;
 
     this.http
@@ -125,6 +133,6 @@ export class ContactComponent {
   }
 
   clear(): void {
-    this.form.reset({ category: this.selectedCategory() });
+    this.form().reset({ ...EMPTY, category: this.selectedCategory() });
   }
 }

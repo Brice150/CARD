@@ -7,7 +7,14 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  email,
+  form,
+  FormField,
+  maxLength,
+  minLength,
+  required,
+} from '@angular/forms/signals';
 import { ButtonComponent } from '@brice150/socle-ui/button';
 import {
   FilterChip,
@@ -25,10 +32,12 @@ import { RevealDirective } from '../shared/reveal.directive';
 export const ALL_CONTRACTS = 'all';
 export const SPONTANEOUS = 'spontanee';
 
+const EMPTY = { name: '', email: '', job: SPONTANEOUS, message: '' };
+
 @Component({
   selector: 'app-recruitment',
   imports: [
-    ReactiveFormsModule,
+    FormField,
     ButtonComponent,
     FilterChipsComponent,
     InputComponent,
@@ -76,21 +85,21 @@ export class RecruitmentComponent {
   private readonly application =
     viewChild.required<ElementRef<HTMLElement>>('application');
 
-  readonly form = inject(FormBuilder).nonNullable.group({
-    name: [
-      '',
-      [Validators.required, Validators.minLength(2), Validators.maxLength(50)],
-    ],
-    email: ['', [Validators.required, Validators.email]],
-    job: [SPONTANEOUS, [Validators.required]],
-    message: [
-      '',
-      [Validators.required, Validators.minLength(4), Validators.maxLength(500)],
-    ],
+  readonly model = signal({ ...EMPTY });
+  readonly form = form(this.model, (path) => {
+    required(path.name);
+    minLength(path.name, 2);
+    maxLength(path.name, 50);
+    required(path.email);
+    email(path.email);
+    required(path.job);
+    required(path.message);
+    minLength(path.message, 4);
+    maxLength(path.message, 500);
   });
 
   apply(jobId: string): void {
-    this.form.controls.job.setValue(jobId);
+    this.form.job().value.set(jobId);
     const section = this.application().nativeElement;
     section.scrollIntoView?.({ behavior: 'smooth' });
     section.focus({ preventScroll: true });
@@ -98,11 +107,11 @@ export class RecruitmentComponent {
 
   /** La page est une démonstration : la candidature n'est envoyée nulle part. */
   submit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
+    if (this.form().invalid()) {
+      this.form().markAsTouched();
       return;
     }
-    this.form.reset();
+    this.form().reset({ ...EMPTY });
     toast.info('Site de démonstration : aucune candidature n’est envoyée.');
   }
 }

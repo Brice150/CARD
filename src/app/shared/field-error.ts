@@ -1,12 +1,15 @@
-import { AbstractControl } from '@angular/forms';
+import { FieldState } from '@angular/forms/signals';
 
 /** Le message à afficher sous un champ, une fois que le visiteur y est passé. */
-export function fieldError(control: AbstractControl): string | undefined {
-  if (!control.touched || !control.errors) {
+export function fieldError(
+  field: Pick<FieldState<unknown>, 'touched' | 'errors'>,
+): string | undefined {
+  const kinds = field.errors().map((error) => error.kind);
+  if (!field.touched() || !kinds.length) {
     return undefined;
   }
-  if (control.errors['required']) return 'Ce champ est obligatoire';
-  if (control.errors['email']) return 'L’adresse e-mail est invalide';
-  if (control.errors['minlength']) return 'Ce champ est trop court';
+  if (kinds.includes('required')) return 'Ce champ est obligatoire';
+  if (kinds.includes('email')) return 'L’adresse e-mail est invalide';
+  if (kinds.includes('minLength')) return 'Ce champ est trop court';
   return 'Ce champ est trop long';
 }

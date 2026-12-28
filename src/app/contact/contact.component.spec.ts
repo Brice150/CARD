@@ -23,12 +23,12 @@ describe('ContactComponent', () => {
 
   it('reprend la catégorie de l’URL, si elle existe', async () => {
     const fixture = await mount(ContactComponent, { category: 'particulier' });
-    const { form } = fixture.componentInstance;
-    expect(form.controls.category.value).toBe('particulier');
+    const { model } = fixture.componentInstance;
+    expect(model().category).toBe('particulier');
 
     fixture.componentRef.setInput('category', 'inconnue');
     await fixture.whenStable();
-    expect(form.controls.category.value).toBe('');
+    expect(model().category).toBe('');
   });
 
   it('signale les champs à corriger', async () => {
@@ -42,7 +42,7 @@ describe('ContactComponent', () => {
 
   it('n’envoie rien sur le site de démonstration', async () => {
     const fixture = await mount(ContactComponent);
-    fixture.componentInstance.form.setValue(message);
+    fixture.componentInstance.model.set(message);
     const info = vi.spyOn(toast, 'info');
 
     fixture.componentInstance.submit();
@@ -54,7 +54,7 @@ describe('ContactComponent', () => {
   it('envoie une seule fois, puis confirme', async () => {
     const fixture = await mount(ContactComponent, {}, connected);
     const component = fixture.componentInstance;
-    component.form.setValue(message);
+    component.model.set(message);
 
     const success = vi.spyOn(toast, 'success');
 
@@ -73,7 +73,7 @@ describe('ContactComponent', () => {
   it('garde le message quand l’envoi échoue', async () => {
     const fixture = await mount(ContactComponent, {}, connected);
     const component = fixture.componentInstance;
-    component.form.setValue(message);
+    component.model.set(message);
 
     const error = vi.spyOn(toast, 'error');
 
@@ -82,7 +82,7 @@ describe('ContactComponent', () => {
       .expectOne(connected.contact.endpoint)
       .flush('', { status: 500, statusText: 'Erreur' });
 
-    expect(component.form.controls.message.value).toBe('Bonjour');
+    expect(component.model().message).toBe('Bonjour');
     expect(error).toHaveBeenCalled();
   });
 });
