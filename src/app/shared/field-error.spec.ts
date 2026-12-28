@@ -1,22 +1,23 @@
-import { FormControl, Validators } from '@angular/forms';
+import { signal } from '@angular/core';
+import { ValidationError } from '@angular/forms/signals';
 import { fieldError } from './field-error';
+
+const field = (touched: boolean, kind: string) => ({
+  touched: signal(touched),
+  errors: signal([{ kind } as ValidationError.WithFieldTree]),
+});
 
 describe('fieldError', () => {
   it('attend que le champ ait été visité', () => {
-    expect(
-      fieldError(new FormControl('', Validators.required)),
-    ).toBeUndefined();
+    expect(fieldError(field(false, 'required'))).toBeUndefined();
   });
 
   it.each([
-    ['', Validators.required, 'obligatoire'],
-    ['a', Validators.email, 'invalide'],
-    ['a', Validators.minLength(2), 'trop court'],
-    ['abc', Validators.maxLength(2), 'trop long'],
-  ])('explique l’erreur de « %s »', (value, validator, expected) => {
-    const control = new FormControl(value, validator);
-    control.markAsTouched();
-
-    expect(fieldError(control)).toContain(expected);
+    ['required', 'obligatoire'],
+    ['email', 'invalide'],
+    ['minLength', 'trop court'],
+    ['maxLength', 'trop long'],
+  ])('explique l’erreur « %s »', (kind, expected) => {
+    expect(fieldError(field(true, kind))).toContain(expected);
   });
 });

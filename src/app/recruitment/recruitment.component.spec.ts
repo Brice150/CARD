@@ -22,7 +22,7 @@ describe('RecruitmentComponent', () => {
       .querySelector<HTMLButtonElement>('.job button')!
       .click();
 
-    expect(component.form.controls.job.value).toBe('gestion-locative');
+    expect(component.model().job).toBe('gestion-locative');
   });
 
   it('valide la candidature sans l’envoyer', async () => {
@@ -33,7 +33,7 @@ describe('RecruitmentComponent', () => {
     component.submit();
     expect(info).not.toHaveBeenCalled();
 
-    component.form.setValue({
+    component.model.set({
       name: 'Ada',
       email: 'ada@example.com',
       job: SPONTANEOUS,
