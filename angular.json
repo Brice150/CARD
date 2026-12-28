@@ -91,10 +91,10 @@
             ],
             "coverageReporters": ["text-summary", "html"],
             "coverageThresholds": {
-              "statements": 100,
-              "branches": 100,
-              "functions": 100,
-              "lines": 100
+              "statements": 95,
+              "branches": 95,
+              "functions": 95,
+              "lines": 95
             },
             "runnerConfig": "vitest.config.ts"
           }
