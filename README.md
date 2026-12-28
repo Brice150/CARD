@@ -7,7 +7,7 @@
 [![CI](https://github.com/Brice150/CARD/actions/workflows/ci.yml/badge.svg)](https://github.com/Brice150/CARD/actions/workflows/ci.yml)
 
 Site vitrine avec carte de visite interactive, pages À propos, Contact et
-Recrutement. Angular 21 (zoneless), [Socle UI](https://github.com/Brice150/Socle-UI),
+Recrutement. Angular 22 (zoneless), [Socle UI](https://github.com/Brice150/Socle-UI),
 ngx-sonner, Firebase Hosting.
 
 **En ligne :** [vitrine-entreprise.web.app](https://vitrine-entreprise.web.app/) (entreprise fictive)
