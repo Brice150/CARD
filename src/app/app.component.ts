@@ -36,6 +36,7 @@ import { HeaderComponent } from './header/header.component';
       </main>
       <app-footer />
       <ngx-sonner-toaster
+        [appendToBody]="false"
         uiToasterLabels
         theme="dark"
         position="bottom-center"
