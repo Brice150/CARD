@@ -25,7 +25,7 @@
     "@angular/router": "^22.3.4",
     "@brice150/socle-ui": "^1.5.1",
     "boxicons": "^2.1.4",
-    "ngx-sonner": "^3.2.0",
+    "ngx-sonner": "^4.0.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
